@@ -1,0 +1,155 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PortableText from "@/components/PortableText.astro";
+import CTABanner from "@/components/CTABanner.astro";
+import { sanityClient } from "sanity:client";
+import imageUrlBuilder from "@sanity/image-url";
+
+const builder = imageUrlBuilder(sanityClient);
+
+function urlFor(source: any) {
+    return builder.image(source);
+}
+
+export async function getStaticPaths() {
+    const posts = await sanityClient.fetch(
+        `*[_type == "blogPost"] { "slug": slug.current }`
+    );
+
+    return posts.map((post: any) => ({
+        params: { slug: post.slug },
+    }));
+}
+
+const { slug } = Astro.params;
+
+const query = `{
+  "post": *[_type == "blogPost" && slug.current == $slug][0] {
+    title,
+    excerpt,
+    featuredImage,
+    content,
+    author,
+    publishedAt,
+    categories,
+    seo
+  },
+  "siteSettings": *[_type == "siteSettings"][0] {
+    bookingUrl
+  }
+}`;
+
+const data = await sanityClient.fetch(query, { slug });
+const { post, siteSettings } = data;
+
+if (!post) {
+    return Astro.redirect("/404");
+}
+
+const formattedDate = new Date(post.publishedAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+});
+---
+
+<Layout
+    title={post.seo?.metaTitle || post.title}
+    description={post.seo?.metaDescription || post.excerpt}
+    image={post.seo?.shareGraphic
+        ? urlFor(post.seo.shareGraphic).width(1200).height(630).url()
+        : post.featuredImage
+        ? urlFor(post.featuredImage).width(1200).height(630).url()
+        : undefined}
+>
+    <!-- Article Header -->
+    <article class="bg-white">
+        <header class="bg-gray-50 py-16 sm:py-24">
+            <div class="mx-auto max-w-7xl px-6 lg:px-8">
+                <div class="mx-auto max-w-3xl text-center">
+                    {
+                        post.categories && post.categories.length > 0 && (
+                            <div class="flex justify-center gap-2 mb-4">
+                                {post.categories.map((category: string) => (
+                                    <span class="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+                                        {category}
+                                    </span>
+                                ))}
+                            </div>
+                        )
+                    }
+                    <h1
+                        class="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl"
+                    >
+                        {post.title}
+                    </h1>
+                    <p class="mt-6 text-lg leading-8 text-gray-600">
+                        {post.excerpt}
+                    </p>
+                    <div
+                        class="mt-8 flex items-center justify-center gap-x-4 text-sm"
+                    >
+                        {
+                            post.author && (
+                                <span class="text-gray-600">
+                                    By {post.author}
+                                </span>
+                            )
+                        }
+                        <span class="text-gray-400">•</span>
+                        <time datetime={post.publishedAt} class="text-gray-600">
+                            {formattedDate}
+                        </time>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Featured Image -->
+        {
+            post.featuredImage && (
+                <div class="mx-auto max-w-7xl px-6 lg:px-8 -mt-12">
+                    <div class="mx-auto max-w-4xl">
+                        <img
+                            src={urlFor(post.featuredImage)
+                                .width(1200)
+                                .height(675)
+                                .url()}
+                            alt={post.title}
+                            class="w-full rounded-2xl shadow-2xl ring-1 ring-gray-900/10"
+                        />
+                    </div>
+                </div>
+            )
+        }
+
+        <!-- Article Content -->
+        <div class="mx-auto max-w-7xl px-6 lg:px-8 py-24 sm:py-32">
+            <div class="mx-auto max-w-3xl">
+                <PortableText value={post.content} />
+            </div>
+        </div>
+
+        <!-- Back to Blog -->
+        <div class="mx-auto max-w-7xl px-6 lg:px-8 pb-24">
+            <div class="mx-auto max-w-3xl">
+                <div class="border-t border-gray-200 pt-8">
+                    <a
+                        href="/blog"
+                        class="text-sm font-semibold leading-6 text-primary hover:text-primary-dark"
+                    >
+                        ← Back to blog
+                    </a>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- CTA Banner -->
+    <CTABanner
+        headline="Ready to Get Started?"
+        subtext="Contact us today to learn more about how we can help."
+        ctaText="Get in Touch"
+        ctaLink={siteSettings?.bookingUrl || "/contact"}
+    />
+</Layout>

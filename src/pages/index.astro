@@ -1,11 +1,265 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import ServiceCard from "@/components/ServiceCard.astro";
+import TestimonialSlider from "@/components/TestimonialSlider.astro";
+import FAQSection from "@/components/FAQSection.astro";
+import CTABanner from "@/components/CTABanner.astro";
+import ContactForm from "@/components/ContactForm.astro";
+import { sanityClient } from "sanity:client";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Fetch all data needed for homepage
+const query = `{
+  "siteSettings": *[_type == "siteSettings"][0] {
+    businessName,
+    tagline,
+    description,
+    bookingUrl,
+    turnstileSiteKey
+  },
+  "services": *[_type == "service"] | order(order asc) [0...6] {
+    _id,
+    title,
+    description,
+    icon,
+    slug
+  },
+  "testimonials": *[_type == "testimonial"] | order(order asc) [0...10] {
+    _id,
+    clientName,
+    business,
+    quote,
+    rating,
+    photo
+  },
+  "faqs": *[_type == "faq"] | order(order asc) [0...8] {
+    _id,
+    question,
+    answer
+  }
+}`;
+
+const data = await sanityClient.fetch(query);
+const { siteSettings, services, testimonials, faqs } = data;
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+	title={siteSettings?.businessName || "Home"}
+	description={siteSettings?.description ||
+		"Professional services for your business"}
+>
+	<!-- Hero Section -->
+	<Hero
+		variant="full-width"
+		headline={siteSettings?.tagline || "Transform Your Business"}
+		subheadline={siteSettings?.description ||
+			"We deliver exceptional results with our proven expertise and dedicated team."}
+		ctaText="Get Started"
+		ctaLink={siteSettings?.bookingUrl || "/contact"}
+	/>
+
+	<!-- Trust Indicators -->
+	<section class="bg-gray-50 py-12 sm:py-16">
+		<div class="mx-auto max-w-7xl px-6 lg:px-8">
+			<div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+				<div class="text-center">
+					<div class="text-4xl font-bold text-primary">500+</div>
+					<div class="mt-2 text-sm text-gray-600">
+						Projects Completed
+					</div>
+				</div>
+				<div class="text-center">
+					<div class="text-4xl font-bold text-primary">98%</div>
+					<div class="mt-2 text-sm text-gray-600">
+						Client Satisfaction
+					</div>
+				</div>
+				<div class="text-center">
+					<div class="text-4xl font-bold text-primary">10+</div>
+					<div class="mt-2 text-sm text-gray-600">
+						Years Experience
+					</div>
+				</div>
+				<div class="text-center">
+					<div class="text-4xl font-bold text-primary">24/7</div>
+					<div class="mt-2 text-sm text-gray-600">
+						Support Available
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Services Section -->
+	<section class="bg-white py-24 sm:py-32">
+		<div class="mx-auto max-w-7xl px-6 lg:px-8">
+			<div class="mx-auto max-w-2xl text-center">
+				<h2
+					class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl"
+				>
+					Our Services
+				</h2>
+				<p class="mt-4 text-lg leading-8 text-gray-600">
+					Comprehensive solutions tailored to your needs
+				</p>
+			</div>
+			<div
+				class="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-6 sm:mt-20 lg:mx-0 lg:max-w-none lg:grid-cols-3"
+			>
+				{
+					services?.map((service: any) => (
+						<ServiceCard
+							title={service.title}
+							description={service.description}
+							icon={service.icon}
+							link={`/services/${service.slug.current}`}
+						/>
+					))
+				}
+			</div>
+			<div class="mt-12 text-center">
+				<a
+					href="/services"
+					class="text-sm font-semibold leading-6 text-primary hover:text-primary-dark"
+				>
+					View all services <span aria-hidden="true">→</span>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- About / Why Choose Us -->
+	<section class="bg-gray-50 py-24 sm:py-32">
+		<div class="mx-auto max-w-7xl px-6 lg:px-8">
+			<div class="mx-auto max-w-2xl lg:text-center">
+				<h2
+					class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl"
+				>
+					Why Choose Us
+				</h2>
+				<p class="mt-6 text-lg leading-8 text-gray-600">
+					We combine expertise, dedication, and innovation to deliver
+					exceptional results for our clients.
+				</p>
+			</div>
+			<div
+				class="mx-auto mt-16 max-w-2xl sm:mt-20 lg:mt-24 lg:max-w-none"
+			>
+				<dl
+					class="grid max-w-xl grid-cols-1 gap-x-8 gap-y-16 lg:max-w-none lg:grid-cols-3"
+				>
+					<div class="flex flex-col">
+						<dt
+							class="flex items-center gap-x-3 text-base font-semibold leading-7 text-gray-900"
+						>
+							<svg
+								class="h-5 w-5 flex-none text-primary"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+									clip-rule="evenodd"></path>
+							</svg>
+							Expert Team
+						</dt>
+						<dd
+							class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-600"
+						>
+							<p class="flex-auto">
+								Our experienced professionals bring years of
+								industry knowledge to every project.
+							</p>
+						</dd>
+					</div>
+					<div class="flex flex-col">
+						<dt
+							class="flex items-center gap-x-3 text-base font-semibold leading-7 text-gray-900"
+						>
+							<svg
+								class="h-5 w-5 flex-none text-primary"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+									clip-rule="evenodd"></path>
+							</svg>
+							Proven Results
+						</dt>
+						<dd
+							class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-600"
+						>
+							<p class="flex-auto">
+								We have a track record of delivering successful
+								outcomes for our clients.
+							</p>
+						</dd>
+					</div>
+					<div class="flex flex-col">
+						<dt
+							class="flex items-center gap-x-3 text-base font-semibold leading-7 text-gray-900"
+						>
+							<svg
+								class="h-5 w-5 flex-none text-primary"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+									clip-rule="evenodd"></path>
+							</svg>
+							Customer First
+						</dt>
+						<dd
+							class="mt-4 flex flex-auto flex-col text-base leading-7 text-gray-600"
+						>
+							<p class="flex-auto">
+								Your satisfaction is our priority, and we go
+								above and beyond to exceed expectations.
+							</p>
+						</dd>
+					</div>
+				</dl>
+			</div>
+		</div>
+	</section>
+
+	<!-- Testimonials Section -->
+	{
+		testimonials && testimonials.length > 0 && (
+			<section class="bg-white py-24 sm:py-32">
+				<div class="mx-auto max-w-7xl px-6 lg:px-8">
+					<div class="mx-auto max-w-2xl text-center">
+						<h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+							What Our Clients Say
+						</h2>
+						<p class="mt-4 text-lg leading-8 text-gray-600">
+							Don't just take our word for it
+						</p>
+					</div>
+					<div class="mx-auto mt-16 max-w-7xl">
+						<TestimonialSlider testimonials={testimonials} />
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	<!-- FAQ Section -->
+	{faqs && faqs.length > 0 && <FAQSection faqs={faqs} />}
+
+	<!-- CTA Banner -->
+	<CTABanner
+		headline="Ready to Get Started?"
+		subtext="Contact us today to discuss how we can help transform your business."
+		ctaText="Book a Consultation"
+		ctaLink={siteSettings?.bookingUrl || "/contact"}
+	/>
+
+	<!-- Contact Form -->
+	<ContactForm turnstileSiteKey={siteSettings?.turnstileSiteKey} />
 </Layout>

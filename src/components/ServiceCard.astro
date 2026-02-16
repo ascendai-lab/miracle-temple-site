@@ -1,0 +1,58 @@
+---
+import {
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardContent,
+    CardFooter,
+} from "./starwind/card";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    title: string;
+    description: string;
+    icon?: string;
+    link?: string;
+}
+
+const { title, description, icon, link } = Astro.props;
+---
+
+<Card class="h-full flex flex-col transition-all hover:shadow-lg">
+    <CardHeader>
+        {
+            icon && (
+                <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    {/* Using a dynamic icon component if available, or fallback/placeholder. 
+             Ideally use astro-icon with the name provided. */}
+                    <Icon name={icon} class="h-6 w-6" />
+                </div>
+            )
+        }
+        <CardTitle>{title}</CardTitle>
+    </CardHeader>
+    <CardContent class="flex-grow">
+        <CardDescription>
+            {description}
+        </CardDescription>
+    </CardContent>
+    {
+        link && (
+            <CardFooter>
+                <a
+                    href={link}
+                    class="text-sm font-semibold leading-6 text-primary hover:text-primary-dark flex items-center gap-1 group"
+                >
+                    Learn more{" "}
+                    <span
+                        aria-hidden="true"
+                        class="group-hover:translate-x-1 transition-transform"
+                    >
+                        →
+                    </span>
+                </a>
+            </CardFooter>
+        )
+    }
+</Card>

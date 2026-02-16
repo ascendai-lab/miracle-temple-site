@@ -1,0 +1,63 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import FAQSection from "@/components/FAQSection.astro";
+import CTABanner from "@/components/CTABanner.astro";
+import { sanityClient } from "sanity:client";
+
+const query = `{
+  "faqs": *[_type == "faq"] | order(order asc) {
+    _id,
+    question,
+    answer
+  },
+  "siteSettings": *[_type == "siteSettings"][0] {
+    bookingUrl
+  }
+}`;
+
+const data = await sanityClient.fetch(query);
+const { faqs, siteSettings } = data;
+---
+
+<Layout
+    title="Frequently Asked Questions"
+    description="Find answers to common questions about our services"
+>
+    <!-- Hero Section -->
+    <Hero
+        variant="minimal"
+        headline="Frequently Asked Questions"
+        subheadline="Find answers to the most common questions about our services"
+    />
+
+    <!-- FAQ Section -->
+    {
+        faqs && faqs.length > 0 ? (
+            <FAQSection
+                faqs={faqs}
+                title="Have Questions?"
+                description="We've got answers"
+            />
+        ) : (
+            <section class="bg-white py-24 sm:py-32">
+                <div class="mx-auto max-w-7xl px-6 lg:px-8">
+                    <div class="text-center">
+                        <p class="text-lg text-gray-600">
+                            No FAQs available yet. Please contact us if you have
+                            any questions.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        )
+    }
+
+    <!-- CTA Banner -->
+    <CTABanner
+        headline="Still Have Questions?"
+        subtext="Contact us directly and we'll be happy to help."
+        ctaText="Contact Us"
+        ctaLink={siteSettings?.bookingUrl || "/contact"}
+    />
+</Layout>

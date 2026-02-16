@@ -1,0 +1,90 @@
+---
+import {
+    Card,
+    CardHeader,
+    CardTitle,
+    CardContent,
+    CardFooter,
+} from "./starwind/card";
+import imageUrlBuilder from "@sanity/image-url";
+import { sanityClient } from "sanity:client";
+
+const builder = imageUrlBuilder(sanityClient);
+
+function urlFor(source: any) {
+    return builder.image(source);
+}
+
+interface Props {
+    title: string;
+    excerpt: string;
+    slug: string;
+    featuredImage?: any;
+    publishedAt: string;
+    author?: string;
+}
+
+const { title, excerpt, slug, featuredImage, publishedAt, author } =
+    Astro.props;
+
+// Format date
+const formattedDate = new Date(publishedAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+});
+---
+
+<Card
+    class="h-full flex flex-col overflow-hidden transition-all hover:shadow-lg group"
+>
+    {
+        featuredImage && (
+            <a href={`/blog/${slug}`} class="block overflow-hidden">
+                <img
+                    src={urlFor(featuredImage).width(600).height(400).url()}
+                    alt={title}
+                    class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+            </a>
+        )
+    }
+    <CardHeader>
+        <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+            <time datetime={publishedAt}>{formattedDate}</time>
+            {
+                author && (
+                    <>
+                        <span>•</span>
+                        <span>{author}</span>
+                    </>
+                )
+            }
+        </div>
+        <CardTitle>
+            <a
+                href={`/blog/${slug}`}
+                class="hover:text-primary transition-colors"
+            >
+                {title}
+            </a>
+        </CardTitle>
+    </CardHeader>
+    <CardContent class="flex-grow">
+        <p class="text-gray-600 line-clamp-3">
+            {excerpt}
+        </p>
+    </CardContent>
+    <CardFooter>
+        <a
+            href={`/blog/${slug}`}
+            class="text-sm font-semibold text-primary hover:text-primary-dark flex items-center gap-1 group/link"
+        >
+            Read more <span
+                aria-hidden="true"
+                class="group-hover/link:translate-x-1 transition-transform"
+                >→</span
+            >
+        </a>
+    </CardFooter>
+</Card>

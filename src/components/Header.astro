@@ -1,12 +1,13 @@
 ---
 import { sanityClient } from "sanity:client";
 import imageUrlBuilder from "@sanity/image-url";
-
-import Sheet from "./starwind/sheet/Sheet.astro";
-import SheetTrigger from "./starwind/sheet/SheetTrigger.astro";
-import SheetContent from "./starwind/sheet/SheetContent.astro";
-import SheetHeader from "./starwind/sheet/SheetHeader.astro";
-import SheetTitle from "./starwind/sheet/SheetTitle.astro";
+import {
+    Sheet,
+    SheetTrigger,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+} from "@/components/starwind/sheet";
 
 const builder = imageUrlBuilder(sanityClient);
 

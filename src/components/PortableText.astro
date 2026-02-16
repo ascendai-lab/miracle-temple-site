@@ -1,0 +1,15 @@
+---
+import { PortableText as AstroPortableText } from "astro-portabletext";
+import type { PortableTextBlock } from "@portabletext/types";
+
+interface Props {
+    value: PortableTextBlock[];
+    class?: string;
+}
+
+const { value, class: className } = Astro.props;
+---
+
+<div class:list={["prose prose-lg max-w-none", className]}>
+    <AstroPortableText value={value} />
+</div>

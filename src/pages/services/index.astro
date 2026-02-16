@@ -1,0 +1,72 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import ServiceCard from "@/components/ServiceCard.astro";
+import CTABanner from "@/components/CTABanner.astro";
+import { sanityClient } from "sanity:client";
+
+const query = `{
+  "siteSettings": *[_type == "siteSettings"][0] {
+    businessName,
+    bookingUrl
+  },
+  "services": *[_type == "service"] | order(order asc) {
+    _id,
+    title,
+    description,
+    icon,
+    slug
+  }
+}`;
+
+const data = await sanityClient.fetch(query);
+const { siteSettings, services } = data;
+---
+
+<Layout
+    title="Services"
+    description={`Explore our comprehensive services at ${
+        siteSettings?.businessName || "our company"
+    }`}
+>
+    <!-- Hero Section -->
+    <Hero
+        variant="minimal"
+        headline="Our Services"
+        subheadline="Comprehensive solutions tailored to your needs"
+    />
+
+    <!-- Services Grid -->
+    <section class="bg-white py-24 sm:py-32">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            {
+                services && services.length > 0 ? (
+                    <div class="mx-auto grid max-w-2xl grid-cols-1 gap-6 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+                        {services.map((service: any) => (
+                            <ServiceCard
+                                title={service.title}
+                                description={service.description}
+                                icon={service.icon}
+                                link={`/services/${service.slug.current}`}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <div class="text-center">
+                        <p class="text-lg text-gray-600">
+                            No services available at the moment.
+                        </p>
+                    </div>
+                )
+            }
+        </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <CTABanner
+        headline="Ready to Get Started?"
+        subtext="Contact us today to discuss which service is right for you."
+        ctaText="Contact Us"
+        ctaLink={siteSettings?.bookingUrl || "/contact"}
+    />
+</Layout>

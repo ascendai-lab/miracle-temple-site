@@ -1,0 +1,108 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import ServiceCard from "@/components/ServiceCard.astro";
+import CTABanner from "@/components/CTABanner.astro";
+import PortableText from "@/components/PortableText.astro";
+import { sanityClient } from "sanity:client";
+
+export async function getStaticPaths() {
+    const areas = await sanityClient.fetch(
+        `*[_type == "serviceArea"] { "slug": slug.current }`
+    );
+
+    return areas.map((area: any) => ({
+        params: { slug: area.slug },
+    }));
+}
+
+const { slug } = Astro.params;
+
+const query = `{
+  "area": *[_type == "serviceArea" && slug.current == $slug][0] {
+    cityName,
+    state,
+    description,
+    content,
+    availableServices[]-> {
+      _id,
+      title,
+      description,
+      icon,
+      slug
+    },
+    seo
+  },
+  "siteSettings": *[_type == "siteSettings"][0] {
+    bookingUrl
+  }
+}`;
+
+const data = await sanityClient.fetch(query, { slug });
+const { area, siteSettings } = data;
+
+if (!area) {
+    return Astro.redirect("/404");
+}
+
+const fullCityName = area.state
+    ? `${area.cityName}, ${area.state}`
+    : area.cityName;
+---
+
+<Layout
+    title={area.seo?.metaTitle || `Services in ${fullCityName}`}
+    description={area.seo?.metaDescription || area.description}
+>
+    <!-- Hero Section -->
+    <Hero
+        variant="text-only"
+        headline={`Services in ${fullCityName}`}
+        subheadline={area.description}
+    />
+
+    <!-- Area Content -->
+    <section class="bg-white py-24 sm:py-32">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            <div class="mx-auto max-w-3xl">
+                {area.content && <PortableText value={area.content} />}
+            </div>
+        </div>
+    </section>
+
+    <!-- Available Services in This Area -->
+    {
+        area.availableServices && area.availableServices.length > 0 && (
+            <section class="bg-gray-50 py-24 sm:py-32">
+                <div class="mx-auto max-w-7xl px-6 lg:px-8">
+                    <div class="mx-auto max-w-2xl text-center">
+                        <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+                            Available Services in {area.cityName}
+                        </h2>
+                        <p class="mt-4 text-lg leading-8 text-gray-600">
+                            We provide these services in the {fullCityName} area
+                        </p>
+                    </div>
+                    <div class="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-6 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+                        {area.availableServices.map((service: any) => (
+                            <ServiceCard
+                                title={service.title}
+                                description={service.description}
+                                icon={service.icon}
+                                link={`/services/${service.slug.current}`}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </section>
+        )
+    }
+
+    <!-- CTA Banner -->
+    <CTABanner
+        headline={`Serving ${fullCityName}`}
+        subtext="Ready to get started? Contact us today to discuss your needs."
+        ctaText="Get in Touch"
+        ctaLink={siteSettings?.bookingUrl || "/contact"}
+    />
+</Layout>

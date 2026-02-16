@@ -1,0 +1,256 @@
+---
+import Input from "./starwind/input/Input.astro";
+import Textarea from "./starwind/textarea/Textarea.astro";
+import Button from "./starwind/button/Button.astro";
+
+interface Props {
+    turnstileSiteKey?: string;
+}
+
+const { turnstileSiteKey } = Astro.props;
+---
+
+<div class="bg-white py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <h2
+                class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl"
+            >
+                Get in Touch
+            </h2>
+            <p class="mt-2 text-lg leading-8 text-gray-600">
+                Fill out the form below and we'll get back to you as soon as
+                possible.
+            </p>
+        </div>
+        <form id="contact-form" class="mx-auto mt-16 max-w-xl">
+            <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+                <div>
+                    <label
+                        for="name"
+                        class="block text-sm font-semibold leading-6 text-gray-900"
+                    >
+                        Name <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-2.5">
+                        <Input
+                            type="text"
+                            name="name"
+                            id="name"
+                            required
+                            autocomplete="name"
+                            placeholder="John Doe"
+                        />
+                    </div>
+                </div>
+                <div>
+                    <label
+                        for="email"
+                        class="block text-sm font-semibold leading-6 text-gray-900"
+                    >
+                        Email <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-2.5">
+                        <Input
+                            type="email"
+                            name="email"
+                            id="email"
+                            required
+                            autocomplete="email"
+                            placeholder="john@example.com"
+                        />
+                    </div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label
+                        for="phone"
+                        class="block text-sm font-semibold leading-6 text-gray-900"
+                    >
+                        Phone
+                    </label>
+                    <div class="mt-2.5">
+                        <Input
+                            type="tel"
+                            name="phone"
+                            id="phone"
+                            autocomplete="tel"
+                            placeholder="+1 (555) 123-4567"
+                        />
+                    </div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label
+                        for="message"
+                        class="block text-sm font-semibold leading-6 text-gray-900"
+                    >
+                        Message <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-2.5">
+                        <Textarea
+                            name="message"
+                            id="message"
+                            rows={4}
+                            required
+                            placeholder="Tell us how we can help..."
+                        />
+                    </div>
+                </div>
+                {
+                    turnstileSiteKey && (
+                        <div class="sm:col-span-2">
+                            <div
+                                id="turnstile-widget"
+                                class="cf-turnstile"
+                                data-sitekey={turnstileSiteKey}
+                            />
+                        </div>
+                    )
+                }
+            </div>
+            <div class="mt-10">
+                <Button type="submit" class="w-full" id="submit-btn">
+                    Send Message
+                </Button>
+            </div>
+            <div id="form-message" class="mt-4 hidden">
+                <div
+                    id="success-message"
+                    class="hidden rounded-md bg-green-50 p-4"
+                >
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg
+                                class="h-5 w-5 text-green-400"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium text-green-800">
+                                Message sent successfully! We'll get back to you
+                                soon.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div id="error-message" class="hidden rounded-md bg-red-50 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg
+                                class="h-5 w-5 text-red-400"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p
+                                class="text-sm font-medium text-red-800"
+                                id="error-text"
+                            >
+                                Something went wrong. Please try again.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{
+    turnstileSiteKey && (
+        <script
+            is:inline
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer
+        />
+    )
+}
+
+<script>
+    const form = document.getElementById("contact-form") as HTMLFormElement;
+    const submitBtn = document.getElementById(
+        "submit-btn"
+    ) as HTMLButtonElement;
+    const formMessage = document.getElementById(
+        "form-message"
+    ) as HTMLDivElement;
+    const successMessage = document.getElementById(
+        "success-message"
+    ) as HTMLDivElement;
+    const errorMessage = document.getElementById(
+        "error-message"
+    ) as HTMLDivElement;
+    const errorText = document.getElementById(
+        "error-text"
+    ) as HTMLParagraphElement;
+
+    form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // Reset messages
+        formMessage.classList.add("hidden");
+        successMessage.classList.add("hidden");
+        errorMessage.classList.add("hidden");
+
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        try {
+            const formData = new FormData(form);
+
+            // Get Turnstile token if widget exists
+            const turnstileWidget = document.querySelector(".cf-turnstile");
+            if (turnstileWidget) {
+                const turnstileResponse = (
+                    window as any
+                ).turnstile?.getResponse();
+                if (turnstileResponse) {
+                    formData.append("cf-turnstile-response", turnstileResponse);
+                }
+            }
+
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                body: formData,
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                formMessage.classList.remove("hidden");
+                successMessage.classList.remove("hidden");
+                form.reset();
+
+                // Reset Turnstile widget if it exists
+                if ((window as any).turnstile) {
+                    (window as any).turnstile.reset();
+                }
+            } else {
+                throw new Error(data.error || "Failed to send message");
+            }
+        } catch (error) {
+            formMessage.classList.remove("hidden");
+            errorMessage.classList.remove("hidden");
+            errorText.textContent =
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong. Please try again.";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send Message";
+        }
+    });
+</script>

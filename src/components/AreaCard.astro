@@ -1,0 +1,56 @@
+---
+import {
+    Card,
+    CardHeader,
+    CardTitle,
+    CardContent,
+    CardFooter,
+} from "./starwind/card";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    cityName: string;
+    state?: string;
+    description: string;
+    slug: string;
+}
+
+const { cityName, state, description, slug } = Astro.props;
+
+const fullCityName = state ? `${cityName}, ${state}` : cityName;
+---
+
+<Card class="h-full flex flex-col transition-all hover:shadow-lg group">
+    <CardHeader>
+        <div class="flex items-center gap-2 mb-2">
+            <Icon name="mdi:map-marker" class="h-5 w-5 text-primary" />
+            <span class="text-sm font-medium text-gray-500">{fullCityName}</span
+            >
+        </div>
+        <CardTitle>
+            <a
+                href={`/areas/${slug}`}
+                class="hover:text-primary transition-colors"
+            >
+                Service Area: {cityName}
+            </a>
+        </CardTitle>
+    </CardHeader>
+    <CardContent class="flex-grow">
+        <p class="text-gray-600 line-clamp-3">
+            {description}
+        </p>
+    </CardContent>
+    <CardFooter>
+        <a
+            href={`/areas/${slug}`}
+            class="text-sm font-semibold text-primary hover:text-primary-dark flex items-center gap-1 group/link"
+        >
+            View details <span
+                aria-hidden="true"
+                class="group-hover/link:translate-x-1 transition-transform"
+                >→</span
+            >
+        </a>
+    </CardFooter>
+</Card>

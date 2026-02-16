@@ -1,0 +1,60 @@
+---
+import {
+    Accordion,
+    AccordionItem,
+    AccordionTrigger,
+    AccordionContent,
+} from "./starwind/accordion";
+import { PortableText } from "astro-portabletext";
+
+interface FAQ {
+    question: string;
+    answer: any; // Portable Text content
+    _id: string;
+}
+
+interface Props {
+    faqs: FAQ[];
+    title?: string;
+    description?: string;
+}
+
+const { faqs, title = "Frequently Asked Questions", description } = Astro.props;
+---
+
+<section class="bg-white py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mx-auto max-w-4xl text-center">
+            <h2
+                class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl"
+            >
+                {title}
+            </h2>
+            {
+                description && (
+                    <p class="mt-4 text-lg leading-8 text-gray-600">
+                        {description}
+                    </p>
+                )
+            }
+        </div>
+        <div class="mx-auto mt-16 max-w-2xl">
+            <Accordion type="single">
+                {
+                    faqs.map((faq) => (
+                        <AccordionItem value={faq._id}>
+                            <AccordionTrigger class="text-left">
+                                {faq.question}
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <div class="prose prose-sm max-w-none text-gray-600">
+                                    <PortableText value={faq.answer} />
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))
+                }
+            </Accordion>
+        </div>
+    </div>
+</section>
