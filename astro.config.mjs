@@ -23,7 +23,7 @@ export default defineConfig({
         projectId: PUBLIC_SANITY_PROJECT_ID,
         dataset: PUBLIC_SANITY_DATASET || 'production',
         studioBasePath: '/studio',
-		}), icon()],
+    }), icon()],
     vite: {
         plugins: [tailwindcss()],
     },
