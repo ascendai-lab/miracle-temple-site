@@ -1,174 +1,57 @@
 ---
-import { sanityClient } from "sanity:client";
-import imageUrlBuilder from "@sanity/image-url";
+import { urlFor, fullAddress, telHref } from "@/lib/sanity";
+import SocialIcons from "@/components/SocialIcons.astro";
 
-const builder = imageUrlBuilder(sanityClient);
+interface Props { settings: any }
+const { settings } = Astro.props;
+const year = new Date().getFullYear();
 
-function urlFor(source: any) {
-    return builder.image(source);
-}
-
-const query = `*[_type == "siteSettings"][0] {
-  businessName,
-  logo,
-  address,
-  phone,
-  email,
-  socialLinks,
-  footerText
-}`;
-const siteSettings = (await sanityClient.fetch(query)) || {};
-
-const currentYear = new Date().getFullYear();
-
+// "Useful Links" from the current footer.
 const links = [
-    { href: "/", label: "Home" },
-    { href: "/services", label: "Services" },
-    { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
+    { href: "/events/", label: "Events" },
+    { href: "/give/", label: "Give" },
+    { href: "/who-we-are/", label: "About us" },
+    { href: "/miracle-temple-leadership/", label: "Leadership" },
+    { href: "/privacy-policy/", label: "Privacy Policy" },
+    { href: "/terms/", label: "Terms" },
 ];
-
-const legalLinks = [
-    { href: "/privacy", label: "Privacy Policy" },
-    { href: "/terms", label: "Terms of Service" },
-];
+const address = fullAddress(settings.address);
 ---
 
-<footer class="bg-gray-900 text-white" aria-labelledby="footer-heading">
-    <h2 id="footer-heading" class="sr-only">Footer</h2>
-    <div class="mx-auto max-w-7xl px-6 pb-8 pt-16 sm:pt-24 lg:px-8 lg:pt-32">
-        <div class="xl:grid xl:grid-cols-3 xl:gap-8">
-            <div class="space-y-8">
-                <a href="/" class="flex items-center gap-2">
-                    {
-                        siteSettings.logo ? (
-                            <img
-                                src={urlFor(siteSettings.logo).height(40).url()}
-                                alt={siteSettings.businessName || "Logo"}
-                                class="h-10 w-auto brightness-0 invert"
-                            />
-                        ) : (
-                            <span class="text-xl font-bold text-white">
-                                {siteSettings.businessName || "Agency"}
-                            </span>
-                        )
-                    }
-                </a>
-                <p class="text-sm leading-6 text-gray-300">
-                    {
-                        siteSettings.footerText ||
-                            "Empowering businesses with digital solutions that drive growth and innovation."
-                    }
-                </p>
-                <div class="flex space-x-6">
-                    {
-                        siteSettings.socialLinks?.map((link: any) => (
-                            <a
-                                href={link.url}
-                                class="text-gray-400 hover:text-white"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <span class="sr-only">{link.platform}</span>
-                                {/* Replace with actual icons based on platform if needed, using simple generic icon for now or text */}
-                                <span class="capitalize">{link.platform}</span>
-                            </a>
-                        ))
-                    }
-                </div>
-            </div>
-            <div class="mt-16 grid grid-cols-2 gap-8 xl:col-span-2 xl:mt-0">
-                <div class="md:grid md:grid-cols-2 md:gap-8">
-                    <div>
-                        <h3 class="text-sm font-semibold leading-6 text-white">
-                            Navigation
-                        </h3>
-                        <ul role="list" class="mt-6 space-y-4">
-                            {
-                                links.map((link) => (
-                                    <li>
-                                        <a
-                                            href={link.href}
-                                            class="text-sm leading-6 text-gray-300 hover:text-white"
-                                        >
-                                            {link.label}
-                                        </a>
-                                    </li>
-                                ))
-                            }
-                        </ul>
-                    </div>
-                    <div class="mt-10 md:mt-0">
-                        <h3 class="text-sm font-semibold leading-6 text-white">
-                            Legal
-                        </h3>
-                        <ul role="list" class="mt-6 space-y-4">
-                            {
-                                legalLinks.map((link) => (
-                                    <li>
-                                        <a
-                                            href={link.href}
-                                            class="text-sm leading-6 text-gray-300 hover:text-white"
-                                        >
-                                            {link.label}
-                                        </a>
-                                    </li>
-                                ))
-                            }
-                        </ul>
-                    </div>
-                </div>
-                <div class="md:grid md:grid-cols-2 md:gap-8">
-                    <div>
-                        <h3 class="text-sm font-semibold leading-6 text-white">
-                            Contact
-                        </h3>
-                        <ul role="list" class="mt-6 space-y-4">
-                            {
-                                siteSettings.address && (
-                                    <li class="text-sm leading-6 text-gray-300">
-                                        {siteSettings.address.street}
-                                        <br />
-                                        {siteSettings.address.city},{" "}
-                                        {siteSettings.address.state}{" "}
-                                        {siteSettings.address.zip}
-                                    </li>
-                                )
-                            }
-                            {
-                                siteSettings.phone && (
-                                    <li>
-                                        <a
-                                            href={`tel:${siteSettings.phone}`}
-                                            class="text-sm leading-6 text-gray-300 hover:text-white"
-                                        >
-                                            {siteSettings.phone}
-                                        </a>
-                                    </li>
-                                )
-                            }
-                            {
-                                siteSettings.email && (
-                                    <li>
-                                        <a
-                                            href={`mailto:${siteSettings.email}`}
-                                            class="text-sm leading-6 text-gray-300 hover:text-white"
-                                        >
-                                            {siteSettings.email}
-                                        </a>
-                                    </li>
-                                )
-                            }
-                        </ul>
-                    </div>
-                </div>
-            </div>
+<footer class="bg-brand-dark text-white">
+    <div class="container-site grid gap-12 py-14 md:grid-cols-3">
+        <div class="space-y-4">
+            {settings.logo && <img src={urlFor(settings.logo).height(160).url()} alt={settings.logo.alt || "Miracle Temple COGIC Logo"} class="h-20 w-auto" loading="lazy" />}
+            <SocialIcons links={settings.socialLinks} />
         </div>
-        <div class="mt-16 border-t border-white/10 pt-8 sm:mt-20 lg:mt-24">
-            <p class="text-xs leading-5 text-gray-400">
-                &copy; {currentYear}
-                {siteSettings.businessName || "Agency"}. All rights reserved.
-            </p>
+        <div>
+            <h2 class="font-heading text-xl font-bold">Contact us</h2>
+            <ul class="mt-4 space-y-2 text-white/85">
+                <li class="font-semibold text-white">{settings.churchName || "Miracle Temple C.O.G.I.C"}</li>
+                {address && <li>{address}</li>}
+                {settings.phone && <li><a class="hover:text-gold" href={telHref(settings.phone)}>{settings.phone}</a></li>}
+                {settings.email && <li><a class="break-all hover:text-gold" href={`mailto:${settings.email}`}>{settings.email}</a></li>}
+            </ul>
+        </div>
+        <div>
+            <h2 class="font-heading text-xl font-bold">Useful Links</h2>
+            <ul class="mt-4 grid grid-cols-2 gap-2 text-white/85">
+                {links.map((l) => <li><a class="hover:text-gold" href={l.href}>{l.label}</a></li>)}
+            </ul>
+        </div>
+    </div>
+    <div class="border-t border-white/10">
+        <div class="container-site flex flex-col gap-2 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
+            <p>&copy; {year} {settings.churchName || "Miracle Temple C.O.G.I.C"}</p>
+            {
+                settings.footerCredit && (
+                    settings.footerCreditUrl ? (
+                        <a class="hover:text-gold" href={settings.footerCreditUrl} target="_blank" rel="noopener">{settings.footerCredit}</a>
+                    ) : (
+                        <p>{settings.footerCredit}</p>
+                    )
+                )
+            }
         </div>
     </div>
 </footer>

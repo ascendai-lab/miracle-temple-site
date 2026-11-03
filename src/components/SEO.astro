@@ -1,117 +1,62 @@
 ---
-import { sanityClient } from "sanity:client";
-import imageUrlBuilder from "@sanity/image-url";
+import { urlFor, fullAddress } from "@/lib/sanity";
 
-const builder = imageUrlBuilder(sanityClient);
-
-function urlFor(source: any) {
-    return builder.image(source);
+interface Props {
+    settings: any;
+    title?: string;
+    description?: string;
+    image?: any;
+    jsonLd?: Record<string, unknown>;
 }
 
-// Fetch global site settings
-const query = `*[_type == "siteSettings"][0] {
-  businessName,
-  tagline,
-  description,
-  logo,
-  address,
-  phone,
-  email,
-  hours,
-  socialLinks,
-  ogImage
-}`;
-const siteSettings = (await sanityClient.fetch(query)) || {};
+const { settings, title: pageTitle, description: pageDescription, image: pageImage, jsonLd } = Astro.props;
+const name = settings.churchName || "Miracle Temple C.O.G.I.C";
 
-const {
-    title: pageTitle,
-    description: pageDescription,
-    image: pageImage,
-    ogType = "website",
-} = Astro.props;
-
-const title = pageTitle
-    ? `${pageTitle} | ${siteSettings.businessName || "Agency"}`
-    : `${siteSettings.businessName || "Agency"} | ${
-          siteSettings.tagline || ""
-      }`;
-
-const description = pageDescription || siteSettings.description || "";
+const title = pageTitle ? `${pageTitle} - ${settings.shortName || name}` : settings.seo?.title || `${name} | ${settings.tagline || "Church of God in Christ"}`;
+const description = pageDescription || settings.seo?.description || `${name}, ${fullAddress(settings.address)}.`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const imgSource = pageImage || settings.seo?.image || settings.logo;
+const image = imgSource ? urlFor(imgSource).width(1200).height(630).fit("crop").url() : "";
 
-const image = pageImage
-    ? urlFor(pageImage).width(1200).height(630).url()
-    : siteSettings.ogImage
-    ? urlFor(siteSettings.ogImage).width(1200).height(630).url()
-    : "";
+const dayMap: Record<string, string> = {
+    Sunday: "Su", Monday: "Mo", Tuesday: "Tu", Wednesday: "We", Thursday: "Th", Friday: "Fr", Saturday: "Sa",
+};
 
-const schemaLd = {
+const church = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: siteSettings.businessName,
-    image: siteSettings.logo ? urlFor(siteSettings.logo).url() : undefined,
-    "@id": Astro.site?.toString() || "https://example.com",
-    url: Astro.site?.toString() || "https://example.com",
-    telephone: siteSettings.phone,
-    address: siteSettings.address
+    "@type": "Church",
+    name,
+    url: Astro.site?.toString(),
+    telephone: settings.phone,
+    email: settings.email,
+    logo: settings.logo ? urlFor(settings.logo).url() : undefined,
+    address: settings.address
         ? {
               "@type": "PostalAddress",
-              streetAddress: siteSettings.address.street,
-              addressLocality: siteSettings.address.city,
-              addressRegion: siteSettings.address.state,
-              postalCode: siteSettings.address.zip,
-              addressCountry: "US", // Assuming US for now based on fields
+              streetAddress: settings.address.street,
+              addressLocality: settings.address.city,
+              addressRegion: settings.address.state,
+              postalCode: settings.address.zip,
+              addressCountry: "US",
           }
         : undefined,
-    email: siteSettings.email,
-    openingHoursSpecification: siteSettings.hours // This should ideally be structured, but schema allows text description too if format is correct, though structured is better. For now we use the text field as description or assume simple string.
-        ? {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: [
-                  "Monday",
-                  "Tuesday",
-                  "Wednesday",
-                  "Thursday",
-                  "Friday",
-                  "Saturday",
-                  "Sunday",
-              ],
-              opens: "09:00", // Placeholder if not structured
-              closes: "17:00", // Placeholder if not structured
-              description: siteSettings.hours,
-          }
-        : undefined,
-    sameAs: siteSettings.socialLinks?.map((link: any) => link.url) || [],
+    event: undefined,
+    openingHours: (settings.serviceSchedule || [])
+        .filter((s: any) => s.day && s.time)
+        .map((s: any) => `${dayMap[s.day]} ${s.time}`),
+    sameAs: (settings.socialLinks || []).map((l: any) => l.url).filter(Boolean),
 };
 ---
 
-<!-- Global Metadata -->
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<meta name="generator" content={Astro.generator} />
-
-<!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
-
-<!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title} />
+<link rel="canonical" href={canonicalURL} />
 <meta name="description" content={description} />
-
-<!-- Open Graph / Facebook -->
-<meta property="og:type" content={ogType} />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={name} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 {image && <meta property="og:image" content={image} />}
-
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-{image && <meta property="twitter:image" content={image} />}
-
-<!-- Schema.org JSON-LD -->
-<script type="application/ld+json" set:html={JSON.stringify(schemaLd)}></script>
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(church)} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

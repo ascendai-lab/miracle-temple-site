@@ -1,15 +1,11 @@
 ---
 import { PortableText as AstroPortableText } from "astro-portabletext";
-import type { PortableTextBlock } from "@portabletext/types";
 
-interface Props {
-    value: PortableTextBlock[];
-    class?: string;
-}
-
+interface Props { value?: any[]; class?: string }
 const { value, class: className } = Astro.props;
 ---
-
-<div class:list={["prose prose-lg max-w-none", className]}>
-    <AstroPortableText value={value} />
-</div>
+{value && value.length > 0 && (
+    <div class:list={["rich-text text-lg leading-relaxed", className]}>
+        <AstroPortableText value={value} />
+    </div>
+)}

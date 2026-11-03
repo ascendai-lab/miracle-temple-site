@@ -1,0 +1,77 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PortableText from "@/components/PortableText.astro";
+import { fetchSafe, getSettings, urlFor, EVENT_FIELDS, formatEventDate, googleCalendarUrl, fullAddress } from "@/lib/sanity";
+
+export async function getStaticPaths() {
+	// Build every event page (past ones too) so old links keep working.
+	const events = (await fetchSafe(`*[_type == "event" && defined(slug.current)]{ ${EVENT_FIELDS} }`)) ?? [];
+	return events.map((ev: any) => ({ params: { slug: ev.slug }, props: { event: ev } }));
+}
+const { event } = Astro.props;
+const settings = await getSettings();
+const churchAddress = fullAddress(settings.address);
+const place = event.location || settings.churchName || "Miracle Temple C.O.G.I.C";
+const address = event.address || churchAddress;
+const isPast = new Date(event.end ?? event.start) < new Date();
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "Event",
+	name: event.title,
+	startDate: event.start,
+	endDate: event.end,
+	eventStatus: "https://schema.org/EventScheduled",
+	eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+	location: { "@type": "Place", name: place, address },
+	image: event.image ? [urlFor(event.image).width(1200).url()] : undefined,
+	organizer: { "@type": "Organization", name: settings.churchName, url: Astro.site?.toString() },
+};
+---
+
+<Layout title={event.title} description={`${event.title}: ${formatEventDate(event.start, event.end, event.allDay)} at ${place}.`} image={event.image} jsonLd={jsonLd}>
+	<section class="bg-brand text-white">
+		<div class="container-site py-12 md:py-16">
+			<a href="/events/" class="text-sm font-semibold text-gold hover:underline">← All events</a>
+			<h1 class="mt-3 font-heading text-3xl font-bold md:text-5xl">{event.title}</h1>
+			<p class="mt-3 text-lg text-white/90">{formatEventDate(event.start, event.end, event.allDay)}</p>
+			{isPast && <p class="mt-2 inline-block rounded-full bg-white/15 px-3 py-1 text-sm">This event has passed</p>}
+		</div>
+	</section>
+	<section class="section">
+		<div class="container-site grid gap-12 lg:grid-cols-[1fr_340px]">
+			<div>
+				{event.image && <img src={urlFor(event.image).width(1000).url()} alt={event.image.alt || event.title} class="mb-8 w-full max-w-xl rounded-2xl shadow" />}
+				{event.description ? (
+					<PortableText value={event.description} />
+				) : (
+					<p class="text-lg">Come worship with us! For more details, call the church at {settings.phone}.</p>
+				)}
+				{event.registrationUrl && !isPast && <a href={event.registrationUrl} target="_blank" rel="noopener" class="btn btn-brand mt-8">Register</a>}
+			</div>
+			<aside class="space-y-6 rounded-2xl bg-brand-light p-6 lg:self-start">
+				<div>
+					<h2 class="text-sm font-semibold uppercase tracking-widest text-gold-dark">When</h2>
+					<p class="mt-1">{formatEventDate(event.start, event.end, event.allDay)}</p>
+				</div>
+				<div>
+					<h2 class="text-sm font-semibold uppercase tracking-widest text-gold-dark">Where</h2>
+					<p class="mt-1 font-semibold">{place}</p>
+					{address && <p>{address}</p>}
+				</div>
+				{event.categories?.length > 0 && (
+					<div>
+						<h2 class="text-sm font-semibold uppercase tracking-widest text-gold-dark">Category</h2>
+						<p class="mt-1 flex flex-wrap gap-2">{event.categories.map((c: any) => <a class="text-brand hover:underline" href={`/events/category/${c.slug}/`}>{c.title}</a>)}</p>
+					</div>
+				)}
+				{!isPast && (
+					<div class="flex flex-col gap-2">
+						<a class="btn btn-brand !py-2" href={googleCalendarUrl(event, address)} target="_blank" rel="noopener">Add to Google Calendar</a>
+						<a class="btn btn-outline !py-2 text-brand" href={`/event/${event.slug}.ics`}>Add to Apple / Outlook</a>
+					</div>
+				)}
+			</aside>
+		</div>
+	</section>
+</Layout>

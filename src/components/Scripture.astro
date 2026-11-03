@@ -1,0 +1,12 @@
+---
+interface Props { value?: { text?: string; reference?: string }; class?: string; light?: boolean }
+const { value, class: cls, light } = Astro.props;
+---
+{value?.text && (
+    <figure class:list={["mx-auto max-w-3xl text-center", cls]}>
+        <blockquote class:list={["font-heading text-xl italic leading-relaxed md:text-2xl", light ? "text-white" : "text-ink"]}>
+            &ldquo;{value.text}&rdquo;
+        </blockquote>
+        {value.reference && <figcaption class:list={["mt-3 text-sm font-semibold uppercase tracking-widest", light ? "text-gold" : "text-gold-dark"]}>{value.reference}</figcaption>}
+    </figure>
+)}

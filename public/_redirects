@@ -1,0 +1,46 @@
+# Old WordPress URLs -> new site (301 permanent)
+
+# Leadership (old footer link)
+/our-leadership            /miracle-temple-leadership/   301
+/our-leadership/           /miracle-temple-leadership/   301
+
+# Giving (GiveWP)
+/pay-my-tithes             /give/?fund=tithes            301
+/pay-my-tithes/            /give/?fund=tithes            301
+/pay-my-offering           /give/?fund=offering          301
+/pay-my-offering/          /give/?fund=offering          301
+/donations/donate-2/*      /give/?fund=tithes            301
+/donations/donate/*        /give/?fund=offering          301
+/donations/*               /give/                        301
+/donations                 /give/                        301
+/donor-dashboard*          /give/                        301
+/donation-history*         /give/                        301
+/donation-confirmation*    /give/thank-you/              301
+/donation-failed*          /give/?canceled=1             301
+/checkout/*                /give/                        301
+/checkout                  /give/                        301
+
+# The Events Calendar views and feeds
+/events/list/*             /events/                      301
+/events/month/*            /events/                      301
+/events/today/*            /events/                      301
+/events/photo/*            /events/                      301
+/events/feed/*             /events.ics                   301
+/events/category/:cat/list/*  /events/category/:cat/     301
+/events/category/:cat/month/* /events/category/:cat/     301
+/events/  ical=:ical  /events.ics  301!
+/events/list/  ical=:ical  /events.ics  301!
+
+# Stale pages
+/services/*                /who-we-are/                  301
+/services                  /who-we-are/                  301
+/blog/*                    /                             301
+/blog                      /                             301
+/featured-event-2/*        /events/                      301
+/featured-event-2          /events/                      301
+/locations.kml             /contact/                     301
+
+# WordPress internals people or bots may hit
+/wp-admin/*                /                             301
+/wp-login.php              /                             301
+/feed/*                    /events.ics                   301

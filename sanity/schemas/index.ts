@@ -1,17 +1,35 @@
+import richText from './objects/richText';
+import scripture from './objects/scripture';
+import seo from './objects/seo';
+import cta from './objects/link';
 import siteSettings from './siteSettings';
-import service from './service';
-import serviceArea from './serviceArea';
-import blogPost from './blogPost';
-import testimonial from './testimonial';
-import teamMember from './teamMember';
-import faq from './faq';
+import homePage from './homePage';
+import aboutPage from './aboutPage';
+import leadershipPage from './leadershipPage';
+import contactPage from './contactPage';
+import givePage from './givePage';
+import leader from './leader';
+import event from './event';
+import eventCategory from './eventCategory';
+import givingFund from './givingFund';
+import legalPage from './legalPage';
+
+export const singletonTypes = new Set(['siteSettings', 'homePage', 'aboutPage', 'leadershipPage', 'contactPage', 'givePage']);
 
 export const schemaTypes = [
+    richText,
+    scripture,
+    seo,
+    cta,
     siteSettings,
-    service,
-    serviceArea,
-    blogPost,
-    testimonial,
-    teamMember,
-    faq,
+    homePage,
+    aboutPage,
+    leadershipPage,
+    contactPage,
+    givePage,
+    leader,
+    event,
+    eventCategory,
+    givingFund,
+    legalPage,
 ];

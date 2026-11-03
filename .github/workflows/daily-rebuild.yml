@@ -1,0 +1,18 @@
+# Rebuilds the site every morning so past events drop off the Events page.
+# Setup: Netlify → Site configuration → Build hooks → add hook,
+# then GitHub → Settings → Secrets → Actions → NETLIFY_BUILD_HOOK = that URL.
+name: Daily rebuild
+on:
+  schedule:
+    - cron: "15 9 * * *" # 4:15am Eastern (standard time)
+  workflow_dispatch:
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "NETLIFY_BUILD_HOOK secret not set"; exit 0; fi
+          curl -fsS -X POST -d '{}' "$HOOK"

@@ -1,0 +1,50 @@
+---
+import PageHero from "@/components/PageHero.astro";
+import EventCard from "@/components/EventCard.astro";
+import { monthKey } from "@/lib/sanity";
+
+interface Props { events: any[]; categories: { title: string; slug: string }[]; title: string; activeCategory?: string }
+const { events, categories, title, activeCategory } = Astro.props;
+
+const groups = new Map<string, any[]>();
+for (const ev of events) {
+	const k = monthKey(ev.start);
+	if (!groups.has(k)) groups.set(k, []);
+	groups.get(k)!.push(ev);
+}
+---
+
+<PageHero title={title}>
+	<div class="mt-6 flex flex-wrap justify-center gap-3 text-sm">
+		<a href="/events.ics" class="btn btn-outline !py-2">Subscribe to calendar</a>
+	</div>
+</PageHero>
+
+<section class="section">
+	<div class="container-site">
+		{
+			categories.length > 0 && (
+				<nav class="mb-10 flex flex-wrap gap-2" aria-label="Event categories">
+					<a href="/events/" class:list={["rounded-full px-4 py-1.5 text-sm font-semibold", !activeCategory ? "bg-brand text-white" : "bg-brand-light text-brand"]}>All</a>
+					{categories.map((c) => (
+						<a href={`/events/category/${c.slug}/`} class:list={["rounded-full px-4 py-1.5 text-sm font-semibold", activeCategory === c.slug ? "bg-brand text-white" : "bg-brand-light text-brand"]}>{c.title}</a>
+					))}
+				</nav>
+			)
+		}
+		{
+			events.length === 0 ? (
+				<p class="text-lg text-ink/70">No upcoming events right now. Please check back soon.</p>
+			) : (
+				<div class="space-y-12">
+					{[...groups.entries()].map(([month, list]) => (
+						<div>
+							<h2 class="border-b border-black/10 pb-2 font-heading text-2xl font-bold text-brand">{month}</h2>
+							<div class="mt-6 grid gap-5 md:grid-cols-2">{list.map((ev) => <EventCard event={ev} />)}</div>
+						</div>
+					))}
+				</div>
+			)
+		}
+	</div>
+</section>

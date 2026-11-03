@@ -1,0 +1,17 @@
+---
+interface Props { schedule?: { label?: string; day?: string; displayTime?: string }[]; heading?: string; class?: string }
+const { schedule = [], heading = "Schedule Of Services", class: cls } = Astro.props;
+---
+{schedule.length > 0 && (
+    <div class:list={["rounded-2xl bg-brand-light p-6 md:p-8", cls]}>
+        <h2 class="font-heading text-2xl font-bold text-brand">{heading}</h2>
+        <dl class="mt-4 divide-y divide-brand/10">
+            {schedule.map((s) => (
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                    <dt class="font-semibold">{s.label}</dt>
+                    <dd class="whitespace-nowrap text-ink/80">{[s.day, s.displayTime].filter(Boolean).join(" · ")}</dd>
+                </div>
+            ))}
+        </dl>
+    </div>
+)}

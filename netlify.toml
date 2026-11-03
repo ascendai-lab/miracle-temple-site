@@ -4,3 +4,16 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/give/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

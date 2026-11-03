@@ -1,0 +1,20 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import EventsList from "@/components/EventsList.astro";
+import { fetchSafe, EVENT_FIELDS } from "@/lib/sanity";
+
+export async function getStaticPaths() {
+	const now = new Date().toISOString();
+	const cats = (await fetchSafe(`*[_type == "eventCategory" && defined(slug.current)]{
+      _id, title, "slug": slug.current,
+      "events": *[_type == "event" && references(^._id) && coalesce(end, start) >= $now] | order(start asc){ ${EVENT_FIELDS} }
+    }`, { now })) ?? [];
+	const all = (await fetchSafe(`*[_type == "eventCategory" && count(*[_type == "event" && references(^._id) && coalesce(end, start) >= $now]) > 0] | order(title asc){ title, "slug": slug.current }`, { now })) ?? [];
+	return cats.map((c: any) => ({ params: { slug: c.slug }, props: { category: c, categories: all } }));
+}
+const { category, categories } = Astro.props;
+---
+
+<Layout title={`${category.title} Events`}>
+	<EventsList events={category.events} categories={categories} title={`${category.title} Events`} activeCategory={category.slug} />
+</Layout>

@@ -1,73 +1,72 @@
-# Agency Template
+# Miracle Temple C.O.G.I.C website
 
-Marketing site template for Ascend AI agencies. Built with Astro 5, Sanity Studio, and Starwind UI. Hosted on Netlify (locked by Mark Johnson, Ascend AI Marketing, 4 Sep 2026).
+Rebuild of miracletemplecogic.org (previously WordPress) on **Astro 5 + Sanity + Netlify**, started from `agency-template`.
+Managed by Ascend AI Marketing.
 
-## Setup
+## Stack
 
-Requires Node 22 and [pnpm](https://pnpm.io/).
+- **Astro** static pages, plus one Netlify Function: `/api/give` (Stripe Checkout).
+- **Sanity Studio** embedded at [`/studio`](http://localhost:4321/studio). Project `s9lxrned`, dataset `production`.
+- **Netlify** hosting, redirects in `public/_redirects`.
+
+## Local setup
 
 ```sh
 pnpm install
-cp .env.example .env
-# fill in Sanity + site values, then:
-pnpm dev
+cp .env.example .env   # fill in values
+pnpm dev               # http://localhost:4321
 ```
 
-The site runs at `http://localhost:4321`. Sanity Studio is at [`/studio`](http://localhost:4321/studio).
+`SANITY_OFFLINE=1 pnpm build` builds without network (pages render with empty content).
 
-## Scripts
-
-| Command | Action |
-| --- | --- |
-| `pnpm install` | Install dependencies |
-| `pnpm dev` | Local Astro server (`localhost:4321`) |
-| `pnpm build` | Production build to `./dist/` |
-| `pnpm preview` | Preview the production build |
-| `pnpm astro …` | Astro CLI (`check`, `add`, etc.) |
-
-## Environment variables
-
-Copy `.env.example` to `.env` locally. In Netlify, set the same keys on the site (Site configuration → Environment variables). Do not commit secrets.
+## Environment variables (Netlify → Site configuration → Environment variables)
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `SITE_URL` | Yes for production | Canonical site URL (sitemap, OG, JSON-LD) |
-| `PUBLIC_SANITY_PROJECT_ID` | Yes | Sanity project ID (used by Astro + Studio) |
-| `PUBLIC_SANITY_DATASET` | Yes | Defaults to `production` |
-| `SANITY_API_TOKEN` | For drafts / write | Server-side Sanity token |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Optional | Client Turnstile widget (Cloudflare bot UI) |
-| `TURNSTILE_SECRET_KEY` | For `/api/contact` | Server verification — not wired yet |
-| `RESEND_API_KEY` | For `/api/contact` | Email send — not wired yet |
-| `CONTACT_EMAIL` | For `/api/contact` | Inbox for form submissions |
-| `CRM_WEBHOOK_URL` | Optional | Forward leads when the contact API exists |
-| `PUBLIC_GA4_ID` | Optional | GA4 measurement ID |
-| `PUBLIC_GTM_ID` | Optional | Google Tag Manager container |
+| `SITE_URL` | Yes | `https://miracletemplecogic.org` (use the Netlify URL until DNS moves) |
+| `PUBLIC_SANITY_PROJECT_ID` | Yes | `s9lxrned` |
+| `PUBLIC_SANITY_DATASET` | Yes | `production` |
+| `STRIPE_SECRET_KEY` | For card giving | Church's Stripe secret key. Without it, /give shows each fund's external link (e.g. PayPal) or a "call the office" note. |
 
-Sanity Studio and the Astro Sanity integration both read `PUBLIC_SANITY_PROJECT_ID` and `PUBLIC_SANITY_DATASET`.
+Never put `SANITY_WRITE_TOKEN` in Netlify. It's only for the local import script.
 
-## Sanity Studio
+## Content
 
-Studio is embedded at **`/studio`** (`studioBasePath` in `astro.config.mjs`). After setting the public Sanity env vars:
+| In Studio | Shows on |
+| --- | --- |
+| Site Settings | Header, footer, service times, prayer line, SEO defaults |
+| Home / About / Leadership / Contact / Give pages | Those pages |
+| Leaders | /miracle-temple-leadership/ |
+| Events + Event Categories | /events/, /event/&lt;slug&gt;/, /events/category/&lt;slug&gt;/, /events.ics |
+| Giving Funds | Fund buttons on /give/ (add "Building Fund" etc. here) |
+| Legal Pages | /privacy-policy/, /terms/ |
 
-1. Run `pnpm dev` and open `/studio`.
-2. Sign in with a Sanity account that has access to the project.
-3. Edit `siteSettings`, services, areas, blog posts, FAQs, and testimonials.
+**Events:** past events drop off the list on the next build. Set up a daily rebuild (below).
+To repeat an event, open it and use **Duplicate** in the document menu.
 
-CORS: add `http://localhost:4321` and the Netlify site URL as allowed origins in the Sanity project settings.
+## Giving
 
-## Deploy on Netlify
+`/give/` lets people pick a fund, an amount, one-time or monthly, and optionally cover fees. `/api/give` creates a Stripe Checkout Session and redirects to Stripe. Stripe emails the receipt; the giver returns to `/give/thank-you/`.
 
-This repo includes `netlify.toml` (`pnpm build`, publish `dist`, Node 22). Netlify picks up `pnpm-lock.yaml` automatically.
+To turn it on:
+1. Church creates/owns a Stripe account (apply for the nonprofit rate).
+2. Stripe → Settings → Emails: turn on "Successful payments" receipts.
+3. Stripe → Settings → Customer portal: enable, copy the login link into **Give Page → Manage recurring gifts link**.
+4. Add `STRIPE_SECRET_KEY` in Netlify and redeploy.
 
-1. Create a site from this GitHub repo (or link an existing one). Do not change live production settings from this PR.
-2. Set the environment variables from the table above, at least `SITE_URL`, `PUBLIC_SANITY_PROJECT_ID`, and `PUBLIC_SANITY_DATASET`.
-3. Confirm the build command is `pnpm build` and the publish directory is `dist`.
-4. Trigger a deploy preview and check `/`, `/studio`, and `/contact`.
+To use PayPal/Givelify instead for a fund, paste its link into that fund's **External giving link**.
 
-The contact form still POSTs to `/api/contact`. That endpoint is not implemented. Turnstile can render in the UI, but secret verification and email (Resend) need a follow-up Netlify function.
+## Netlify
 
-## Follow-ups (out of scope here)
+- Build command `pnpm build`, publish dir `dist` (from `netlify.toml`).
+- **Publish on edit:** Netlify → Build hooks → create one, then Sanity → API → Webhooks → add it (trigger on create/update/delete).
+- **Daily rebuild** (so past events disappear): call the same build hook once a day, e.g. a scheduled GitHub Action or Netlify scheduled function.
+- Sanity CORS: add the Netlify URL and the live domain (with credentials) so `/studio` works.
 
-- Align Sanity schema field names with the GROQ queries (e.g. `turnstileSiteKey`).
-- Implement `/api/contact` with Turnstile verification and Resend.
-- Unify design tokens (navy/amber vs Starwind defaults).
+## One-time WordPress copy import
+
+`pnpm import:wp` (dry run) then `pnpm import:wp -- --write` pulls the Affirmation of Faith, pastor message, ministries, food bank/youth text and leader bios from the old site into Sanity as drafts. Needs `SANITY_WRITE_TOKEN` in `.env` and must run from a machine that can reach the old site.
+
+## Redirects
+
+Old WordPress URLs (GiveWP pages, donor dashboards, event calendar views, stale pages) are mapped in `public/_redirects`. Event URLs (`/event/<slug>/`) and main pages keep the same paths.

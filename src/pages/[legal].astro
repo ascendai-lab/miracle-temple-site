@@ -1,0 +1,25 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/PageHero.astro";
+import PortableText from "@/components/PortableText.astro";
+import { fetchSafe } from "@/lib/sanity";
+
+export async function getStaticPaths() {
+	const slugs = ["privacy-policy", "terms"];
+	const pages = (await fetchSafe(`*[_type == "legalPage" && slug.current in $slugs]{ title, body, "slug": slug.current }`, { slugs })) ?? [];
+	return slugs.map((legal) => ({
+		params: { legal },
+		props: { page: pages.find((p: any) => p.slug === legal) ?? { title: legal === "terms" ? "Terms" : "Privacy Policy" } },
+	}));
+}
+const { page } = Astro.props;
+---
+
+<Layout title={page.title}>
+	<PageHero title={page.title} />
+	<section class="section">
+		<div class="container-site max-w-3xl">
+			{page.body ? <PortableText value={page.body} /> : <p>This page is being updated. Please contact the church with any questions.</p>}
+		</div>
+	</section>
+</Layout>

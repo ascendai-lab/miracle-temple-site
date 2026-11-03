@@ -1,0 +1,15 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import EventsList from "@/components/EventsList.astro";
+import { fetchSafe, EVENT_FIELDS } from "@/lib/sanity";
+
+const now = new Date().toISOString();
+const data = (await fetchSafe(`{
+  "events": *[_type == "event" && coalesce(end, start) >= $now] | order(start asc){ ${EVENT_FIELDS} },
+  "categories": *[_type == "eventCategory" && count(*[_type == "event" && references(^._id) && coalesce(end, start) >= $now]) > 0] | order(title asc){ title, "slug": slug.current }
+}`, { now })) ?? {};
+---
+
+<Layout title="Events" description="Upcoming services, fellowships and special events at Miracle Temple C.O.G.I.C in Millville, NJ.">
+	<EventsList events={data.events ?? []} categories={data.categories ?? []} title="Upcoming Events" />
+</Layout>

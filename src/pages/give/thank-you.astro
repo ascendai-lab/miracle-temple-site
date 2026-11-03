@@ -1,0 +1,23 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/PageHero.astro";
+import PortableText from "@/components/PortableText.astro";
+import { fetchSafe } from "@/lib/sanity";
+
+const page = (await fetchSafe(`*[_type == "givePage"][0]{ thankYouHeading, thankYouText, manageUrl }`)) ?? {};
+---
+
+<Layout title="Thank you">
+	<PageHero title={page.thankYouHeading || "Thank you for your gift"} />
+	<section class="section">
+		<div class="container-site max-w-2xl text-center">
+			{page.thankYouText ? <PortableText value={page.thankYouText} /> : <p class="text-lg">Your gift was received. A receipt is on its way to your email. God bless you!</p>}
+			<p class="mt-6 font-heading text-xl italic">&ldquo;God loveth a cheerful giver.&rdquo; <span class="not-italic text-gold-dark">2 Corinthians 9:7</span></p>
+			<div class="mt-10 flex flex-wrap justify-center gap-4">
+				<a href="/" class="btn btn-brand">Back to home</a>
+				<a href="/events/" class="btn btn-gold">Upcoming events</a>
+			</div>
+			{page.manageUrl && <p class="mt-8"><a href={page.manageUrl} class="text-brand hover:underline" target="_blank" rel="noopener">Manage a monthly gift</a></p>}
+		</div>
+	</section>
+</Layout>

@@ -1,0 +1,55 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import PageHero from "@/components/PageHero.astro";
+import PortableText from "@/components/PortableText.astro";
+import Scripture from "@/components/Scripture.astro";
+import { fetchSafe, urlFor } from "@/lib/sanity";
+
+const data = (await fetchSafe(`{
+  "page": *[_type == "leadershipPage"][0],
+  "leaders": *[_type == "leader"] | order(order asc, name asc)
+}`)) ?? {};
+const page = data.page ?? {};
+const leaders = data.leaders ?? [];
+---
+
+<Layout title={page.heading || "Meet Miracle Temple Leadership"} seo={page.seo}>
+	<PageHero title={page.heading || "Meet Miracle Temple Leadership"} subtitle={page.subheading} />
+	{page.scripture && <section class="pt-14"><div class="container-site"><Scripture value={page.scripture} /></div></section>}
+
+	<section class="section">
+		<div class="container-site space-y-16">
+			{
+				leaders.map((l: any, i: number) => (
+					<article class:list={["grid items-start gap-10", l.photo && "md:grid-cols-[320px_1fr]"]}>
+						{l.photo && (
+							<img
+								src={urlFor(l.photo).width(640).height(820).fit("crop").url()}
+								alt={l.photo.alt || l.name}
+								class:list={["w-full rounded-2xl object-cover shadow-lg", i % 2 === 1 && "md:order-2"]}
+								loading={i === 0 ? "eager" : "lazy"}
+							/>
+						)}
+						<div>
+							{l.title && <p class="text-sm font-semibold uppercase tracking-widest text-gold-dark">{l.title}</p>}
+							<h2 class="mt-1 font-heading text-3xl font-bold text-brand">{l.name}</h2>
+							<PortableText value={l.bio} class="mt-5" />
+						</div>
+					</article>
+				))
+			}
+			<p class="text-center"><a href="/who-we-are/" class="font-semibold text-brand hover:underline">Read our statement of faith →</a></p>
+		</div>
+	</section>
+
+	<section class="section bg-brand-light">
+		<div class="container-site text-center">
+			<h2 class="font-heading text-3xl font-bold text-brand">Join Us</h2>
+			<Scripture value={page.closingScripture} class="mt-6" />
+			<div class="mt-8 flex flex-wrap justify-center gap-4">
+				<a href="/events/" class="btn btn-brand">Upcoming events</a>
+				<a href="/contact/" class="btn btn-gold">Contact us</a>
+			</div>
+		</div>
+	</section>
+</Layout>
