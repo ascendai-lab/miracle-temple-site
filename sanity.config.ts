@@ -5,7 +5,7 @@ import { structure } from './sanity/structure';
 
 export default defineConfig({
     title: 'Miracle Temple',
-    projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID,
+    projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || 's9lxrned',
     dataset: import.meta.env.PUBLIC_SANITY_DATASET || 'production',
     plugins: [structureTool({ structure })],
     schema: {

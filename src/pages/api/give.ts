@@ -7,7 +7,7 @@ const MIN = 1;
 const MAX = 25_000;
 
 const sanity = createClient({
-    projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID,
+    projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || 's9lxrned',
     dataset: import.meta.env.PUBLIC_SANITY_DATASET || 'production',
     apiVersion: '2025-01-01',
     useCdn: true,
@@ -65,7 +65,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     const feeCents = Math.round((giftCents * pct) / 100);
     const totalCents = giftCents + feeCents;
 
-    const origin = (import.meta.env.SITE_URL || url.origin).replace(/\/$/, '');
+    const origin = (import.meta.env.SITE_URL || process.env.URL || url.origin).replace(/\/$/, '');
     const p = new URLSearchParams();
     p.set('mode', monthly ? 'subscription' : 'payment');
     p.set('success_url', `${origin}/give/thank-you/?session_id={CHECKOUT_SESSION_ID}`);

@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # The Sanity project ID and dataset are public values (they ship to the browser),
+  # so Netlify's secret scanner should not treat them as leaked secrets.
+  SECRETS_SCAN_OMIT_KEYS = "PUBLIC_SANITY_PROJECT_ID,PUBLIC_SANITY_DATASET,SITE_URL"
 
 
 [[headers]]

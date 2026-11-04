@@ -18,9 +18,10 @@ const {
 // https://astro.build/config
 export default defineConfig({
     adapter: netlify(),
-    site: SITE_URL || 'https://example.com',
+    // SITE_URL is optional: Netlify sets URL to the site's main address automatically.
+    site: SITE_URL || process.env.URL || 'https://miracletemplecogic.org',
     integrations: [sitemap(), react(), sanity({
-        projectId: PUBLIC_SANITY_PROJECT_ID,
+        projectId: PUBLIC_SANITY_PROJECT_ID || 's9lxrned',
         dataset: PUBLIC_SANITY_DATASET || 'production',
         studioBasePath: '/studio',
         useCdn: true,

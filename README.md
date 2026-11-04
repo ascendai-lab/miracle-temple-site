@@ -23,9 +23,9 @@ pnpm dev               # http://localhost:4321
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `SITE_URL` | Yes | `https://miracletemplecogic.org` (use the Netlify URL until DNS moves) |
-| `PUBLIC_SANITY_PROJECT_ID` | Yes | `s9lxrned` |
-| `PUBLIC_SANITY_DATASET` | Yes | `production` |
+| `SITE_URL` | No | Set to `https://miracletemplecogic.org` at DNS cutover. Until then Netlify's own URL is used automatically. |
+| `PUBLIC_SANITY_PROJECT_ID` | No | Defaults to `s9lxrned` |
+| `PUBLIC_SANITY_DATASET` | No | Defaults to `production` |
 | `STRIPE_SECRET_KEY` | For card giving | Church's Stripe secret key. Without it, /give shows each fund's external link (e.g. PayPal) or a "call the office" note. |
 
 Never put `SANITY_WRITE_TOKEN` in Netlify. It's only for the local import script.
