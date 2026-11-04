@@ -1,0 +1,3 @@
+/* Single Tailwind entry so the brand @theme in global.css generates utilities. */
+@import "./starwind.css";
+@import "./global.css";

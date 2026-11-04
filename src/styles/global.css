@@ -25,14 +25,15 @@
   --secondary-foreground: var(--color-brand);
 }
 
-html {
-  font-family: var(--font-body);
-  color: var(--color-ink);
-  scroll-behavior: smooth;
-}
-
-h1, h2, h3, .font-heading {
-  font-family: var(--font-heading);
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+  }
 }
 
 /* Rich text from Sanity */
