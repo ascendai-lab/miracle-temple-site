@@ -79,3 +79,11 @@ export function fullAddress(a?: { street?: string; city?: string; state?: string
 export function telHref(phone?: string) {
     return phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
 }
+
+/** Where a giving fund's page lives: its own path (e.g. /pay-my-tithes/) or /give/<slug>/. */
+export function fundHref(f: { pagePath?: string; slug?: string }) {
+    if (f.pagePath) return `/${f.pagePath.replace(/^\/+|\/+$/g, '')}/`;
+    return `/give/${f.slug}/`;
+}
+
+export const FUND_FIELDS = `name, "slug": slug.current, pagePath, pageTitle, buttonLabel, heroImage, cardImage, scripture, description, externalUrl`;

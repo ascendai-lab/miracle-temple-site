@@ -11,43 +11,48 @@ const links = [
     { href: "/events/", label: "Events" },
     { href: "/who-we-are/", label: "About" },
     { href: "/contact/", label: "Contact" },
+    { href: "/give/", label: "Give" },
 ];
 const path = Astro.url.pathname;
-const isActive = (href: string) => path.startsWith(href) || (href === "/events/" && path.startsWith("/event/"));
+const isActive = (href: string) =>
+    path.startsWith(href) ||
+    (href === "/events/" && path.startsWith("/event/")) ||
+    (href === "/give/" && path.startsWith("/pay-my-"));
+const name = settings.churchName || "Miracle Temple C.O.G.I.C";
 ---
 
-<header class="sticky top-0 z-50 w-full border-b border-black/5 bg-white/95 backdrop-blur">
-    <div class="container-site flex h-16 items-center justify-between md:h-20">
-        <a href="/" class="flex items-center gap-3" aria-label={`${settings.churchName || "Miracle Temple"} home`}>
+<header class="sticky top-0 z-50 w-full bg-white shadow-[0_1px_0_rgb(0_0_0/0.04)]">
+    <div class="container-site flex h-20 items-center justify-between md:h-[113px]">
+        <a href="/" class="flex items-center" aria-label={`${name} home`}>
             {
                 settings.logo ? (
-                    <img src={urlFor(settings.logo).height(112).url()} alt="" class="h-10 w-auto md:h-14" width="56" height="56" />
-                ) : null
+                    <img src={urlFor(settings.logo).height(180).url()} alt={name} class="h-12 w-auto md:h-[84px]" width="278" height="84" />
+                ) : (
+                    <span class="font-heading text-2xl font-bold text-brand">{settings.shortName || "Miracle Temple"}</span>
+                )
             }
-            <span class="font-heading text-xl font-bold text-brand md:text-2xl">{settings.shortName || "Miracle Temple"}</span>
         </a>
 
-        <nav class="hidden items-center gap-8 md:flex" aria-label="Main">
+        <nav class="hidden items-center gap-[34px] lg:flex" aria-label="Main">
             {
                 links.map((l) => (
                     <a
                         href={l.href}
-                        class:list={["text-[15px] font-semibold transition-colors hover:text-brand", isActive(l.href) ? "text-brand" : "text-ink"]}
+                        class:list={["text-[17px] tracking-[0.04em] transition-colors hover:text-gold-dark", isActive(l.href) ? "text-gold-dark" : "text-brand"]}
                         aria-current={isActive(l.href) ? "page" : undefined}
                     >
                         {l.label}
                     </a>
                 ))
             }
-            <a href="/give/" class="btn btn-gold !py-2.5">Give</a>
         </nav>
 
-        <div class="flex items-center gap-2 md:hidden">
-            <a href="/give/" class="btn btn-gold !px-4 !py-2 text-sm">Give</a>
+        <div class="flex items-center gap-2 lg:hidden">
+            <a href="/give/" class="btn btn-gold btn-upper !px-4 !py-2">Give</a>
             <Sheet>
-                <SheetTrigger class="inline-flex items-center justify-center rounded-md p-2.5 text-ink">
+                <SheetTrigger class="inline-flex items-center justify-center rounded-md p-2.5 text-brand">
                     <span class="sr-only">Open menu</span>
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
                     </svg>
                 </SheetTrigger>
@@ -56,9 +61,8 @@ const isActive = (href: string) => path.startsWith(href) || (href === "/events/"
                         <SheetTitle>Menu</SheetTitle>
                     </SheetHeader>
                     <nav class="mt-4 flex flex-col gap-1 px-4" aria-label="Mobile">
-                        <a href="/" class="rounded-lg px-3 py-3 text-lg font-semibold hover:bg-brand-light">Home</a>
-                        {links.map((l) => <a href={l.href} class="rounded-lg px-3 py-3 text-lg font-semibold hover:bg-brand-light">{l.label}</a>)}
-                        <a href="/give/" class="btn btn-gold mt-4">Give Tithes &amp; Offering</a>
+                        <a href="/" class="rounded-lg px-3 py-3 text-lg text-brand hover:bg-brand-light">Home</a>
+                        {links.map((l) => <a href={l.href} class="rounded-lg px-3 py-3 text-lg text-brand hover:bg-brand-light">{l.label}</a>)}
                     </nav>
                 </SheetContent>
             </Sheet>

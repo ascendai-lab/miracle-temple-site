@@ -1,15 +1,34 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EventsList from "@/components/EventsList.astro";
-import { fetchSafe, EVENT_FIELDS } from "@/lib/sanity";
+import ServiceSchedule from "@/components/ServiceSchedule.astro";
+import PortableText from "@/components/PortableText.astro";
+import MapEmbed from "@/components/MapEmbed.astro";
+import { fetchSafe, getSettings, EVENT_FIELDS } from "@/lib/sanity";
 
 const now = new Date().toISOString();
 const data = (await fetchSafe(`{
-  "events": *[_type == "event" && coalesce(end, start) >= $now] | order(start asc){ ${EVENT_FIELDS} },
-  "categories": *[_type == "eventCategory" && count(*[_type == "event" && references(^._id) && coalesce(end, start) >= $now]) > 0] | order(title asc){ title, "slug": slug.current }
+  "page": *[_type == "eventsPage"][0],
+  "map": *[_type == "contactPage"][0].mapEmbedUrl,
+  "events": *[_type == "event" && coalesce(end, start) >= $now] | order(start asc){ ${EVENT_FIELDS} }
 }`, { now })) ?? {};
+const page = data.page ?? {};
+const settings = await getSettings();
 ---
 
-<Layout title="Events" description="Upcoming services, fellowships and special events at Miracle Temple C.O.G.I.C in Millville, NJ.">
-	<EventsList events={data.events ?? []} categories={data.categories ?? []} title="Upcoming Events" />
+<Layout title="Events" description="Upcoming services, fellowships and special events at Miracle Temple C.O.G.I.C in Millville, NJ." seo={page.seo}>
+	<section class="bg-brand-light py-16 md:py-20">
+		<div class="container-site max-w-[870px] text-center">
+			<h1 class="font-heading text-3xl font-bold text-brand md:text-[38px]">{page.heading || "Join Us For Worship Every Sunday"}</h1>
+			{page.intro && <p class="mx-auto mt-8 max-w-3xl text-[17px] leading-relaxed">{page.intro}</p>}
+			<MapEmbed settings={settings} url={data.map} class="mx-auto mt-8 h-[300px] max-w-[870px] md:h-[400px]" />
+			<ServiceSchedule schedule={settings.serviceSchedule} heading={page.scheduleHeading || "Schedule Of Services"} upper class="mt-8" />
+			<PortableText value={page.outro} class="mx-auto mt-8 max-w-4xl !text-[17px]" />
+		</div>
+	</section>
+	<section class="section">
+		<div class="container-site">
+			<EventsList events={data.events ?? []} title={page.eventsHeading || "Upcoming Events"} />
+		</div>
+	</section>
 </Layout>

@@ -11,6 +11,7 @@ export const structure: StructureResolver = (S) =>
                 S.documentTypeList('event').title('Events').defaultOrdering([{ field: 'start', direction: 'desc' }]),
             ),
             S.documentTypeListItem('eventCategory').title('Event Categories'),
+            singleton(S, 'eventsPage', 'Events Page'),
             S.divider(),
             singleton(S, 'givePage', 'Give Page'),
             S.documentTypeListItem('givingFund').title('Giving Funds'),

@@ -1,0 +1,16 @@
+---
+import { fullAddress } from "@/lib/sanity";
+interface Props { settings: any; url?: string; class?: string }
+const { settings, url, class: cls } = Astro.props;
+const address = fullAddress(settings.address);
+const src = url || (address ? `https://maps.google.com/maps?q=${encodeURIComponent(address)}&z=15&output=embed` : undefined);
+---
+{src && (
+    <iframe
+        title="Map to Miracle Temple"
+        src={src}
+        class:list={["block w-full border-0", cls]}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+)}

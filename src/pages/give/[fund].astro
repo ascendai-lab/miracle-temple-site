@@ -1,0 +1,12 @@
+---
+// Any other fund added in the Studio (e.g. Building Fund) gets /give/<slug>/.
+import GiveFund from "@/components/GiveFund.astro";
+import { fetchSafe, FUND_FIELDS } from "@/lib/sanity";
+
+export async function getStaticPaths() {
+	const funds = (await fetchSafe(`*[_type == "givingFund" && active != false && defined(slug.current) && !defined(pagePath)]{ ${FUND_FIELDS} }`)) ?? [];
+	return funds.map((f: any) => ({ params: { fund: f.slug }, props: { fund: f } }));
+}
+const { fund } = Astro.props;
+---
+<GiveFund slug={fund.slug} fund={fund} />

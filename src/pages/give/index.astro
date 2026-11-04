@@ -1,242 +1,50 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/PageHero.astro";
-import Scripture from "@/components/Scripture.astro";
 import PortableText from "@/components/PortableText.astro";
-import { fetchSafe, getSettings, telHref } from "@/lib/sanity";
+import { fetchSafe, fundHref } from "@/lib/sanity";
 
 const data = (await fetchSafe(`{
   "page": *[_type == "givePage"][0],
-  "funds": *[_type == "givingFund" && active != false] | order(order asc){ name, "slug": slug.current, buttonLabel, scripture, description, externalUrl }
+  "funds": *[_type == "givingFund" && active != false] | order(order asc){ name, "slug": slug.current, pagePath, buttonLabel }
 }`)) ?? {};
 const page = data.page ?? {};
 const funds: any[] = data.funds?.length
 	? data.funds
 	: [
-			{ name: "Tithes", slug: "tithes", buttonLabel: "Pay my tithes" },
-			{ name: "Offering", slug: "offering", buttonLabel: "Pay my offering" },
+			{ name: "Tithes", slug: "tithes", pagePath: "/pay-my-tithes/", buttonLabel: "Pay my tithes" },
+			{ name: "Offering", slug: "offering", pagePath: "/pay-my-offering/", buttonLabel: "Pay my offering" },
 		];
-const settings = await getSettings();
-const amounts: number[] = page.suggestedAmounts?.length ? page.suggestedAmounts : [25, 50, 100, 250];
-const allowMonthly = page.allowMonthly !== false;
-const feePct: number = page.coverFeesPercent ?? 3;
-// Built-in card checkout is on once a Stripe key is set in Netlify.
-const stripeEnabled = Boolean(import.meta.env.STRIPE_SECRET_KEY);
+const routes = Object.fromEntries(funds.map((f) => [f.slug, fundHref(f)]));
 ---
 
-<Layout title="Give" description="Pay your tithes and offerings online to Miracle Temple C.O.G.I.C. Secure giving by card, Apple Pay or Google Pay." seo={page.seo}>
-	<PageHero title={page.heading || "Pay Tithes or Offering"} />
-	<section class="section">
-		<div class="container-site max-w-2xl">
-			<Scripture value={page.scripture} />
-
-			<form id="give-form" class="mt-10 space-y-8 rounded-3xl border border-black/5 bg-white p-6 shadow-lg md:p-10" novalidate>
-				<fieldset>
-					<legend class="font-heading text-2xl font-bold text-brand">{page.intro || "What do you want to pay today?"}</legend>
-					<div class="mt-4 grid gap-3 sm:grid-cols-2">
-						{
-							funds.map((f, i) => (
-								<label class="fund-option cursor-pointer">
-									<input type="radio" name="fund" value={f.slug} class="peer sr-only" checked={i === 0} data-external={f.externalUrl || ""} />
-									<span class="block rounded-2xl border-2 border-black/10 px-5 py-4 text-center text-lg font-semibold transition peer-checked:border-brand peer-checked:bg-brand-light peer-checked:text-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
-										{f.buttonLabel || f.name}
-									</span>
-								</label>
-							))
-						}
-					</div>
-				</fieldset>
-
-				<div id="stripe-fields" class="space-y-8">
-					{
-						allowMonthly && (
-							<fieldset>
-								<legend class="font-semibold">How often?</legend>
-								<div class="mt-3 inline-flex rounded-full bg-brand-light p-1">
-									<label class="cursor-pointer">
-										<input type="radio" name="frequency" value="once" class="peer sr-only" checked />
-										<span class="block rounded-full px-5 py-2 font-semibold text-brand peer-checked:bg-brand peer-checked:text-white">One time</span>
-									</label>
-									<label class="cursor-pointer">
-										<input type="radio" name="frequency" value="monthly" class="peer sr-only" />
-										<span class="block rounded-full px-5 py-2 font-semibold text-brand peer-checked:bg-brand peer-checked:text-white">Monthly</span>
-									</label>
-								</div>
-							</fieldset>
-						)
-					}
-
-					<fieldset>
-						<legend class="font-semibold">Amount</legend>
-						<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-							{
-								amounts.map((a) => (
-									<button type="button" class="amount-btn rounded-xl border-2 border-black/10 py-3 text-lg font-semibold transition hover:border-brand" data-amount={a}>
-										${a}
-									</button>
-								))
-							}
-						</div>
-						<label class="mt-4 block">
-							<span class="sr-only">Other amount</span>
-							<div class="relative">
-								<span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg text-ink/60">$</span>
-								<input
-									id="amount"
-									name="amount"
-									type="number"
-									inputmode="decimal"
-									min="1"
-									max="25000"
-									step="0.01"
-									placeholder="Other amount"
-									class="w-full rounded-xl border-2 border-black/10 py-3 pl-9 pr-4 text-lg focus:border-brand focus:ring-0"
-									required
-								/>
-							</div>
-						</label>
-					</fieldset>
-
-					{
-						feePct > 0 && (
-							<label class="flex items-start gap-3">
-								<input type="checkbox" name="coverFees" id="cover-fees" class="mt-1 h-5 w-5 rounded border-black/30 text-brand focus:ring-brand" />
-								<span>
-									Add <span id="fee-amount">{feePct}%</span> to help cover card processing fees, so the church receives my full gift.
-								</span>
-							</label>
-						)
-					}
-
-					<p id="give-error" class="hidden rounded-xl bg-red-50 px-4 py-3 text-red-800" role="alert"></p>
-
-					<button id="give-submit" type="submit" class="btn btn-gold w-full !py-4 text-lg">
-						<span id="give-label">Continue to secure payment</span>
-					</button>
-					<p class="text-center text-sm text-ink/60">Secure checkout by Stripe. Card, Apple Pay and Google Pay accepted. You'll get an email receipt.</p>
-				</div>
-
-				<div id="external-fields" class="hidden">
-					<a id="external-link" href="#" class="btn btn-gold w-full !py-4 text-lg" target="_blank" rel="noopener">Continue to give</a>
-				</div>
-
-				<div id="offline-fields" class="hidden rounded-xl bg-brand-light p-5">
-					<p class="font-semibold">Online giving is being set up.</p>
-					<p class="mt-1">Please give in person during service, or call the church at <a class="font-semibold text-brand" href={telHref(settings.phone)}>{settings.phone}</a>.</p>
-				</div>
-			</form>
-
-			{
-				page.manageUrl && (
-					<p class="mt-6 text-center">
-						<a class="font-semibold text-brand hover:underline" href={page.manageUrl} target="_blank" rel="noopener">Manage or cancel a monthly gift</a>
-					</p>
-				)
-			}
-
+<Layout title="Give" description="Pay your tithes and offerings online to Miracle Temple C.O.G.I.C." seo={page.seo}>
+	<PageHero title={page.heading || "Pay Tithes or Offering"} image={page.heroImage} scripture={page.scripture} />
+	<section class="section pb-28 md:pb-40">
+		<div class="container-site text-center">
+			<h2 class="font-body text-2xl font-semibold text-brand md:text-[32px]">{page.intro || "What do you want to pay today?"}</h2>
+			<div class="mt-10 flex flex-col items-center gap-6">
+				{
+					funds.map((f, i) => (
+						<a href={fundHref(f)} class:list={["btn !px-8 text-lg !font-normal", i % 2 === 0 ? "btn-brand" : "btn-gold !text-white"]}>
+							<svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.7 14.7-1.4-1.4 2.3-2.3H7v-2h6.6l-2.3-2.3 1.4-1.4L17.4 12l-4.7 4.7Z" /></svg>
+							{f.buttonLabel || f.name}
+						</a>
+					))
+				}
+			</div>
 			{page.otherWays && (
-				<div class="mt-12">
+				<div class="mx-auto mt-16 max-w-2xl">
 					<h2 class="font-heading text-2xl font-bold text-brand">Other ways to give</h2>
-					<PortableText value={page.otherWays} class="mt-4" />
+					<PortableText value={page.otherWays} class="mt-4 !text-base" />
 				</div>
 			)}
 		</div>
 	</section>
 </Layout>
 
-<script define:vars={{ stripeEnabled, feePct }}>
-	const form = document.getElementById("give-form");
-	const amountInput = document.getElementById("amount");
-	const errorEl = document.getElementById("give-error");
-	const submit = document.getElementById("give-submit");
-	const label = document.getElementById("give-label");
-	const feeEl = document.getElementById("fee-amount");
-	const coverFees = document.getElementById("cover-fees");
-	const stripeFields = document.getElementById("stripe-fields");
-	const externalFields = document.getElementById("external-fields");
-	const externalLink = document.getElementById("external-link");
-	const offlineFields = document.getElementById("offline-fields");
-
-	// Preselect fund from ?fund=tithes / ?fund=offering (old /pay-my-tithes/ links redirect here).
-	const params = new URLSearchParams(location.search);
-	const wanted = params.get("fund");
-	if (wanted) {
-		const r = form.querySelector(`input[name="fund"][value="${CSS.escape(wanted)}"]`);
-		if (r) r.checked = true;
-	}
-	if (params.get("canceled")) showError("Your payment was canceled. You can try again below.");
-
-	function selectedFund() {
-		return form.querySelector('input[name="fund"]:checked');
-	}
-	function money(n) {
-		return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-	}
-	function total() {
-		const a = parseFloat(amountInput.value);
-		if (!isFinite(a)) return null;
-		return coverFees && coverFees.checked ? a + Math.round(a * feePct) / 100 : a;
-	}
-	function refresh() {
-		const fund = selectedFund();
-		const ext = fund && fund.dataset.external;
-		stripeFields.classList.toggle("hidden", !!ext || !stripeEnabled);
-		externalFields.classList.toggle("hidden", !ext);
-		offlineFields.classList.toggle("hidden", !!ext || stripeEnabled);
-		if (ext) externalLink.href = ext;
-		const a = parseFloat(amountInput.value);
-		if (feeEl) feeEl.textContent = isFinite(a) && a > 0 ? money(Math.round(a * feePct) / 100) : `${feePct}%`;
-		const t = total();
-		const monthly = form.querySelector('input[name="frequency"]:checked')?.value === "monthly";
-		label.textContent = t && t > 0 ? `Give ${money(t)}${monthly ? " monthly" : ""}` : "Continue to secure payment";
-		document.querySelectorAll(".amount-btn").forEach((b) => {
-			const on = parseFloat(b.dataset.amount) === a;
-			b.classList.toggle("border-brand", on);
-			b.classList.toggle("bg-brand-light", on);
-			b.classList.toggle("text-brand", on);
-		});
-	}
-	function showError(msg) {
-		errorEl.textContent = msg;
-		errorEl.classList.remove("hidden");
-	}
-
-	document.querySelectorAll(".amount-btn").forEach((b) =>
-		b.addEventListener("click", () => {
-			amountInput.value = b.dataset.amount;
-			refresh();
-		}),
-	);
-	form.addEventListener("input", refresh);
-	form.addEventListener("change", refresh);
-	refresh();
-
-	form.addEventListener("submit", async (e) => {
-		e.preventDefault();
-		errorEl.classList.add("hidden");
-		const a = parseFloat(amountInput.value);
-		if (!isFinite(a) || a < 1) return showError("Please enter an amount of at least $1.");
-		if (a > 25000) return showError("For gifts over $25,000 please contact the church office.");
-		submit.disabled = true;
-		label.textContent = "Opening secure checkout…";
-		try {
-			const res = await fetch("/api/give", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					fund: selectedFund().value,
-					amount: a,
-					frequency: form.querySelector('input[name="frequency"]:checked')?.value || "once",
-					coverFees: !!(coverFees && coverFees.checked),
-				}),
-			});
-			const data = await res.json().catch(() => ({}));
-			if (!res.ok || !data.url) throw new Error(data.error || "Something went wrong. Please try again.");
-			location.href = data.url;
-		} catch (err) {
-			showError(err.message);
-			submit.disabled = false;
-			refresh();
-		}
-	});
+<!-- Old links like /give/?fund=tithes go to the fund's page. -->
+<script define:vars={{ routes }}>
+	const f = new URLSearchParams(location.search).get("fund");
+	if (f && routes[f]) location.replace(routes[f] + location.search.replace(/[?&]fund=[^&]*/, "").replace(/^&/, "?"));
 </script>

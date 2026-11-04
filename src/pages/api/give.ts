@@ -1,6 +1,9 @@
 import type { APIRoute } from 'astro';
 import { createClient } from '@sanity/client';
 
+const fundHref = (f: { pagePath?: string; slug: string }) =>
+    f.pagePath ? `/${f.pagePath.replace(/^\/+|\/+$/g, '')}/` : `/give/${encodeURIComponent(f.slug)}/`;
+
 export const prerender = false;
 
 const MIN = 1;
@@ -13,9 +16,9 @@ const sanity = createClient({
     useCdn: true,
 });
 
-const DEFAULT_FUNDS = [
-    { name: 'Tithes', slug: 'tithes' },
-    { name: 'Offering', slug: 'offering' },
+const DEFAULT_FUNDS: { name: string; slug: string; pagePath?: string }[] = [
+    { name: 'Tithes', slug: 'tithes', pagePath: '/pay-my-tithes/' },
+    { name: 'Offering', slug: 'offering', pagePath: '/pay-my-offering/' },
 ];
 
 const json = (body: unknown, status = 200) =>
@@ -43,9 +46,9 @@ export const POST: APIRoute = async ({ request, url }) => {
     const monthly = input?.frequency === 'monthly';
 
     // Only accept funds that are active in Sanity.
-    let funds: { name: string; slug: string }[] = [];
+    let funds: { name: string; slug: string; pagePath?: string }[] = [];
     try {
-        funds = await sanity.fetch(`*[_type == "givingFund" && active != false]{ name, "slug": slug.current }`);
+        funds = await sanity.fetch(`*[_type == "givingFund" && active != false]{ name, "slug": slug.current, pagePath }`);
     } catch {
         /* fall back below */
     }
@@ -69,7 +72,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     const p = new URLSearchParams();
     p.set('mode', monthly ? 'subscription' : 'payment');
     p.set('success_url', `${origin}/give/thank-you/?session_id={CHECKOUT_SESSION_ID}`);
-    p.set('cancel_url', `${origin}/give/?fund=${encodeURIComponent(fund.slug)}&canceled=1`);
+    p.set('cancel_url', `${origin}${fundHref(fund)}?canceled=1`);
     p.set('line_items[0][quantity]', '1');
     p.set('line_items[0][price_data][currency]', 'usd');
     p.set('line_items[0][price_data][unit_amount]', String(totalCents));

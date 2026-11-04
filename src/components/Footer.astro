@@ -1,10 +1,9 @@
 ---
-import { urlFor, fullAddress, telHref } from "@/lib/sanity";
+import { urlFor, telHref } from "@/lib/sanity";
 import SocialIcons from "@/components/SocialIcons.astro";
 
 interface Props { settings: any }
 const { settings } = Astro.props;
-const year = new Date().getFullYear();
 
 // "Useful Links" from the current footer.
 const links = [
@@ -12,46 +11,50 @@ const links = [
     { href: "/give/", label: "Give" },
     { href: "/who-we-are/", label: "About us" },
     { href: "/miracle-temple-leadership/", label: "Leadership" },
-    { href: "/privacy-policy/", label: "Privacy Policy" },
-    { href: "/terms/", label: "Terms" },
 ];
-const address = fullAddress(settings.address);
+const name = settings.churchName || "Miracle Temple C.O.G.I.C";
 ---
 
-<footer class="bg-brand-dark text-white">
-    <div class="container-site grid gap-12 py-14 md:grid-cols-3">
-        <div class="space-y-4">
-            {settings.logo && <img src={urlFor(settings.logo).height(160).url()} alt={settings.logo.alt || "Miracle Temple COGIC Logo"} class="h-20 w-auto" loading="lazy" />}
-            <SocialIcons links={settings.socialLinks} />
-        </div>
-        <div>
-            <h2 class="font-heading text-xl font-bold">Contact us</h2>
-            <ul class="mt-4 space-y-2 text-white/85">
-                <li class="font-semibold text-white">{settings.churchName || "Miracle Temple C.O.G.I.C"}</li>
-                {address && <li>{address}</li>}
-                {settings.phone && <li><a class="hover:text-gold" href={telHref(settings.phone)}>{settings.phone}</a></li>}
-                {settings.email && <li><a class="break-all hover:text-gold" href={`mailto:${settings.email}`}>{settings.email}</a></li>}
-            </ul>
-        </div>
-        <div>
-            <h2 class="font-heading text-xl font-bold">Useful Links</h2>
-            <ul class="mt-4 grid grid-cols-2 gap-2 text-white/85">
-                {links.map((l) => <li><a class="hover:text-gold" href={l.href}>{l.label}</a></li>)}
-            </ul>
+<footer>
+    <div class="bg-brand-light">
+        <div class="container-site grid gap-10 py-12 md:grid-cols-3 md:py-14">
+            <div class="space-y-6">
+                {settings.logo && <img src={urlFor(settings.logo).height(160).url()} alt={name} class="h-[78px] w-auto" loading="lazy" />}
+                <SocialIcons links={settings.socialLinks} class="text-black" />
+            </div>
+            <div>
+                <h2 class="font-body text-xl font-semibold text-[#333]">Contact us</h2>
+                <ul class="mt-8 space-y-6 text-[17px]">
+                    <li class="text-ink">{name}</li>
+                    {settings.phone && <li><a class="text-black hover:text-gold-dark" href={telHref(settings.phone)}>{settings.phone}</a></li>}
+                    {settings.email && <li><a class="break-all text-ink hover:text-gold-dark" href={`mailto:${settings.email}`}>{settings.email}</a></li>}
+                </ul>
+            </div>
+            <div>
+                <h2 class="font-body text-xl font-semibold text-[#333]">Useful Links</h2>
+                <ul class="mt-8 space-y-6 text-[17px]">
+                    {links.map((l) => <li><a class="text-black hover:text-gold-dark" href={l.href}>{l.label}</a></li>)}
+                </ul>
+            </div>
         </div>
     </div>
-    <div class="border-t border-white/10">
-        <div class="container-site flex flex-col gap-2 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
-            <p>&copy; {year} {settings.churchName || "Miracle Temple C.O.G.I.C"}</p>
+    <div class="bg-bar text-white">
+        <div class="container-site flex flex-col gap-2 py-3.5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
             {
-                settings.footerCredit && (
+                settings.footerCredit ? (
                     settings.footerCreditUrl ? (
                         <a class="hover:text-gold" href={settings.footerCreditUrl} target="_blank" rel="noopener">{settings.footerCredit}</a>
                     ) : (
                         <p>{settings.footerCredit}</p>
                     )
+                ) : (
+                    <p>&copy; {new Date().getFullYear()} {name}</p>
                 )
             }
+            <p><a href="/privacy-policy/" class="hover:text-gold">Privacy Policy</a> <span class="mx-1.5">|</span> <a href="/terms/" class="hover:text-gold">Terms</a></p>
         </div>
     </div>
+    <a href="#main" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-sm bg-black/50 text-white transition hover:bg-black/70">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M12 7l8 8-2.1 2.1L12 11.2l-5.9 5.9L4 15z" /></svg>
+    </a>
 </footer>

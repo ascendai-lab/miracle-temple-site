@@ -8,13 +8,14 @@ import aboutPage from './aboutPage';
 import leadershipPage from './leadershipPage';
 import contactPage from './contactPage';
 import givePage from './givePage';
+import eventsPage from './eventsPage';
 import leader from './leader';
 import event from './event';
 import eventCategory from './eventCategory';
 import givingFund from './givingFund';
 import legalPage from './legalPage';
 
-export const singletonTypes = new Set(['siteSettings', 'homePage', 'aboutPage', 'leadershipPage', 'contactPage', 'givePage']);
+export const singletonTypes = new Set(['siteSettings', 'homePage', 'aboutPage', 'leadershipPage', 'contactPage', 'givePage', 'eventsPage']);
 
 export const schemaTypes = [
     richText,
@@ -27,6 +28,7 @@ export const schemaTypes = [
     leadershipPage,
     contactPage,
     givePage,
+    eventsPage,
     leader,
     event,
     eventCategory,

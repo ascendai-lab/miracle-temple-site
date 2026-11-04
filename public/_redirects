@@ -5,12 +5,9 @@
 /our-leadership/           /miracle-temple-leadership/   301
 
 # Giving (GiveWP)
-/pay-my-tithes             /give/?fund=tithes            301
-/pay-my-tithes/            /give/?fund=tithes            301
-/pay-my-offering           /give/?fund=offering          301
-/pay-my-offering/          /give/?fund=offering          301
-/donations/donate-2/*      /give/?fund=tithes            301
-/donations/donate/*        /give/?fund=offering          301
+# /pay-my-tithes/ and /pay-my-offering/ are real pages on the new site too.
+/donations/donate-2/*      /pay-my-tithes/               301
+/donations/donate/*        /pay-my-offering/             301
 /donations/*               /give/                        301
 /donations                 /give/                        301
 /donor-dashboard*          /give/                        301

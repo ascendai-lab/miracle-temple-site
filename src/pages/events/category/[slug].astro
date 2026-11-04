@@ -9,12 +9,16 @@ export async function getStaticPaths() {
       _id, title, "slug": slug.current,
       "events": *[_type == "event" && references(^._id) && coalesce(end, start) >= $now] | order(start asc){ ${EVENT_FIELDS} }
     }`, { now })) ?? [];
-	const all = (await fetchSafe(`*[_type == "eventCategory" && count(*[_type == "event" && references(^._id) && coalesce(end, start) >= $now]) > 0] | order(title asc){ title, "slug": slug.current }`, { now })) ?? [];
-	return cats.map((c: any) => ({ params: { slug: c.slug }, props: { category: c, categories: all } }));
+	return cats.map((c: any) => ({ params: { slug: c.slug }, props: { category: c } }));
 }
-const { category, categories } = Astro.props;
+const { category } = Astro.props;
 ---
 
 <Layout title={`${category.title} Events`}>
-	<EventsList events={category.events} categories={categories} title={`${category.title} Events`} activeCategory={category.slug} />
+	<section class="section">
+		<div class="container-site">
+			<EventsList events={category.events} title={`${category.title} Events`} />
+			<p class="mt-8 text-center"><a href="/events/" class="font-semibold text-brand hover:underline">All events</a></p>
+		</div>
+	</section>
 </Layout>

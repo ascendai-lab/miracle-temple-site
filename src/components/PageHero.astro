@@ -1,12 +1,45 @@
 ---
-interface Props { title: string; subtitle?: string; eyebrow?: string }
-const { title, subtitle, eyebrow } = Astro.props;
+import { urlFor } from "@/lib/sanity";
+
+interface Props {
+    title: string;
+    eyebrow?: string;
+    image?: any;
+    scripture?: { text?: string; reference?: string };
+    /** Title color: white over gold (give pages) or navy (about, leadership). */
+    tone?: "light" | "dark";
+    /** Strength of the gold wash over the photo. */
+    overlay?: "gold" | "goldStrong" | "cream";
+}
+const { title, eyebrow, image, scripture, tone = "light", overlay = "gold" } = Astro.props;
+const wash = {
+    gold: "bg-[rgb(229_191_111/0.62)]",
+    goldStrong: "bg-[rgb(229_191_111/0.86)]",
+    cream: "bg-[rgb(246_234_206/0.78)]",
+}[overlay];
 ---
-<section class="bg-brand text-white">
-    <div class="container-site py-14 text-center md:py-20">
-        {eyebrow && <p class="text-sm font-semibold uppercase tracking-widest text-gold">{eyebrow}</p>}
-        <h1 class="mt-2 font-heading text-3xl font-bold md:text-5xl">{title}</h1>
-        {subtitle && <p class="mx-auto mt-4 max-w-2xl text-lg text-white/85">{subtitle}</p>}
+<section class="relative isolate overflow-hidden bg-gold">
+    {image && (
+        <img
+            src={urlFor(image).width(1920).height(800).fit("crop").url()}
+            alt=""
+            class="absolute inset-0 -z-20 h-full w-full object-cover"
+            fetchpriority="high"
+        />
+    )}
+    <div class:list={["absolute inset-0 -z-10", wash]}></div>
+    <div class="container-site flex min-h-[380px] flex-col items-center justify-center py-20 text-center md:min-h-[560px]">
+        {eyebrow && <p class="text-sm text-brand">{eyebrow}</p>}
+        <h1 class:list={[
+            "max-w-5xl font-heading text-4xl font-bold leading-tight md:text-[72px] md:leading-[1.1]",
+            tone === "light" ? "text-white [text-shadow:0_2px_8px_rgb(0_0_0/0.15)]" : "text-brand",
+        ]}>{title}</h1>
+        {scripture?.text && (
+            <figure class="mx-auto mt-6 max-w-xl text-brand">
+                <blockquote class="text-lg font-semibold italic leading-snug md:text-[21px]">&ldquo;{scripture.text}&rdquo;</blockquote>
+                {scripture.reference && <figcaption class="mt-6 text-lg font-semibold italic">{scripture.reference}</figcaption>}
+            </figure>
+        )}
         <slot />
     </div>
 </section>

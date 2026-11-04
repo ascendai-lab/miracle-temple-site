@@ -1,17 +1,13 @@
 ---
-interface Props { schedule?: { label?: string; day?: string; displayTime?: string }[]; heading?: string; class?: string }
-const { schedule = [], heading = "Schedule Of Services", class: cls } = Astro.props;
+/** Schedule list as on the old site: bold navy lines, e.g. "Sunday School @ 10am". */
+interface Props { schedule?: { label?: string; day?: string; displayTime?: string }[]; heading?: string; class?: string; upper?: boolean }
+const { schedule = [], heading = "Schedule Of Services", class: cls, upper } = Astro.props;
 ---
 {schedule.length > 0 && (
-    <div class:list={["rounded-2xl bg-brand-light p-6 md:p-8", cls]}>
-        <h2 class="font-heading text-2xl font-bold text-brand">{heading}</h2>
-        <dl class="mt-4 divide-y divide-brand/10">
-            {schedule.map((s) => (
-                <div class="flex items-baseline justify-between gap-4 py-3">
-                    <dt class="font-semibold">{s.label}</dt>
-                    <dd class="whitespace-nowrap text-ink/80">{[s.day, s.displayTime].filter(Boolean).join(" · ")}</dd>
-                </div>
-            ))}
-        </dl>
+    <div class:list={["text-center", cls]}>
+        {heading && <h2 class="font-heading text-3xl font-bold text-brand md:text-[38px]">{heading}</h2>}
+        <ul class:list={["mt-6 space-y-1.5 font-bold text-brand", upper ? "text-sm uppercase" : "text-[17px]"]}>
+            {schedule.map((s) => <li>{s.day && !s.label?.includes(s.day) ? `${s.day} ` : ""}{s.label}{s.displayTime && ` @ ${s.displayTime}`}</li>)}
+        </ul>
     </div>
 )}

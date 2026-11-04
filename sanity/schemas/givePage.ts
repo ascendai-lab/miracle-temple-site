@@ -6,6 +6,7 @@ export default defineType({
     type: 'document',
     fields: [
         defineField({ name: 'heading', title: 'Heading', type: 'string', initialValue: 'Pay Tithes or Offering' }),
+        defineField({ name: 'heroImage', title: 'Header background image', type: 'image', options: { hotspot: true } }),
         defineField({ name: 'scripture', title: 'Scripture', type: 'scripture' }),
         defineField({ name: 'intro', title: 'Intro', type: 'string', initialValue: 'What do you want to pay today?' }),
         defineField({ name: 'suggestedAmounts', title: 'Suggested amounts ($)', type: 'array', of: [{ type: 'number' }], initialValue: [25, 50, 100, 250] }),

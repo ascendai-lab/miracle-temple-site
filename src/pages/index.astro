@@ -2,73 +2,77 @@
 import Layout from "@/layouts/Layout.astro";
 import PortableText from "@/components/PortableText.astro";
 import Scripture from "@/components/Scripture.astro";
-import EventCard from "@/components/EventCard.astro";
-import ServiceSchedule from "@/components/ServiceSchedule.astro";
-import { fetchSafe, getSettings, urlFor, EVENT_FIELDS, telHref } from "@/lib/sanity";
+import { fetchSafe, getSettings, urlFor, telHref } from "@/lib/sanity";
 
-const now = new Date().toISOString();
 const data =
-	(await fetchSafe(
-		`{
+	(await fetchSafe(`{
   "home": *[_type == "homePage"][0],
-  "events": *[_type == "event" && coalesce(end, start) >= $now] | order(start asc)[0...3]{ ${EVENT_FIELDS} }
-}`,
-		{ now },
-	)) ?? {};
+  "pastor": *[_type == "leader"] | order(order asc)[0]{ photo }
+}`)) ?? {};
 const home = data.home ?? {};
-const events = data.events ?? [];
 const settings = await getSettings();
 const today = new Date().toISOString().slice(0, 10);
 const ann = home.announcement;
 const showAnnouncement = ann?.title && (!ann.showUntil || ann.showUntil >= today);
 const pl = settings.prayerLine;
+const pastorPhoto = home.pastorImage ?? data.pastor?.photo;
 ---
 
 <Layout seo={home.seo}>
 	<!-- Hero -->
-	<section class="relative isolate overflow-hidden bg-brand-dark text-white">
+	<section class="relative isolate overflow-hidden bg-brand text-white">
 		{
 			home.heroImage && (
 				<img
 					src={urlFor(home.heroImage).width(1920).height(1000).fit("crop").url()}
 					alt=""
-					class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35"
+					class="absolute inset-0 -z-20 h-full w-full object-cover"
 					fetchpriority="high"
 				/>
 			)
 		}
-		<div class="container-site py-24 text-center md:py-36">
-			<h1 class="mx-auto max-w-4xl font-heading text-4xl font-bold leading-tight md:text-6xl">
-				{home.heroHeading || settings.churchName || "Miracle Temple Church of God in Christ"}
-			</h1>
-			<Scripture value={home.heroScripture} light class="mt-8" />
-			{home.heroText && <p class="mx-auto mt-6 max-w-2xl text-lg text-white/90">{home.heroText}</p>}
-			<div class="mt-10 flex flex-wrap justify-center gap-4">
-				<a href={home.heroButton?.href || "/events/"} class="btn btn-gold">{home.heroButton?.label || "Join Us In Worship"}</a>
-				<a href="/give/" class="btn btn-outline">Give Online</a>
-			</div>
+		<div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(4_21_48/0.15),rgb(4_21_48/0.45))]"></div>
+		<div class="container-site flex min-h-[520px] flex-col items-center justify-center py-20 text-center md:min-h-[820px] md:pt-72">
+			{home.heroEyebrow && <p class="text-[13px]">{home.heroEyebrow}</p>}
+			{
+				home.heroScripture?.text && (
+					<figure class="mx-auto max-w-5xl">
+						<blockquote class="text-3xl font-bold uppercase italic leading-[1.05] tracking-[0.06em] [text-shadow:0_2px_10px_rgb(0_0_0/0.35)] md:text-[52px]">
+							"{home.heroScripture.text}"
+						</blockquote>
+						{home.heroScripture.reference && <figcaption class="mt-1 text-[15px] italic">{home.heroScripture.reference}</figcaption>}
+					</figure>
+				)
+			}
+			{home.heroText && <p class="mx-auto mt-10 max-w-3xl font-heading text-lg font-bold leading-snug tracking-[0.03em] [text-shadow:0_2px_8px_rgb(0_0_0/0.4)] md:text-[22px]">{home.heroText}</p>}
+			<a href={home.heroButton?.href || "/events/"} class="btn btn-gold btn-upper mt-8">{home.heroButton?.label || "Join Us In Worship"}</a>
 		</div>
 	</section>
 
 	<!-- Welcome / Affirmation -->
-	{
-		home.welcomeBody && (
-			<section class="section">
-				<div class="container-site grid items-center gap-12 md:grid-cols-2">
-					<div>
-						<h2 class="font-heading text-3xl font-bold text-brand md:text-4xl">{home.welcomeHeading}</h2>
-						<PortableText value={home.welcomeBody} class="mt-6" />
-						<a href="/who-we-are/" class="btn btn-brand mt-8">Learn more about us</a>
-					</div>
-					{home.welcomeImage ? (
-						<img src={urlFor(home.welcomeImage).width(900).height(700).fit("crop").url()} alt={home.welcomeImage.alt || "Inside Miracle Temple COGIC"} class="w-full rounded-2xl object-cover shadow-lg" loading="lazy" />
-					) : (
-						<ServiceSchedule schedule={settings.serviceSchedule} />
-					)}
+	<section class="section">
+		<div class="container-site">
+			<div class="text-center">
+				{home.welcomeEyebrow && <p class="font-heading text-lg italic text-gold">{home.welcomeEyebrow}</p>}
+				<h2 class="mt-3 font-heading text-3xl text-brand md:text-[44px]">{home.welcomeHeading || "MIRACLE TEMPLE C.O.G.I.C"}</h2>
+			</div>
+			<div class="mt-10 grid items-start gap-12 md:grid-cols-2">
+				<div>
+					{home.welcomeSubheading && <h3 class="text-center text-lg font-semibold italic text-brand">{home.welcomeSubheading}</h3>}
+					<PortableText value={home.welcomeBody} class="rich-text-tight mt-4 !text-[17px]" />
+					<a href="/who-we-are/" class="btn btn-gold btn-upper mt-10">Learn More</a>
 				</div>
-			</section>
-		)
-	}
+				{home.welcomeImage && (
+					<img
+						src={urlFor(home.welcomeImage).width(900).height(680).fit("crop").url()}
+						alt={home.welcomeImage.alt || "Inside Miracle Temple COGIC"}
+						class="w-full rounded-xl object-cover shadow-[0_10px_30px_rgb(0_0_0/0.25)]"
+						loading="lazy"
+					/>
+				)}
+			</div>
+		</div>
+	</section>
 
 	<!-- Featured announcement (hides itself after showUntil) -->
 	{
@@ -76,18 +80,41 @@ const pl = settings.prayerLine;
 			<section class="section bg-brand-light">
 				<div class="container-site grid items-center gap-10 md:grid-cols-2">
 					{ann.image && (
-						<img src={urlFor(ann.image).width(900).url()} alt={ann.image.alt || ann.title} class="mx-auto w-full max-w-md rounded-2xl shadow-lg" loading="lazy" />
+						<img src={urlFor(ann.image).width(900).url()} alt={ann.image.alt || ann.title} class="mx-auto w-full max-w-md rounded-xl shadow-lg" loading="lazy" />
 					)}
 					<div class:list={[!ann.image && "md:col-span-2 text-center"]}>
-						<p class="text-sm font-semibold uppercase tracking-widest text-gold-dark">Featured</p>
-						<h2 class="mt-2 font-heading text-3xl font-bold text-brand md:text-4xl">{ann.title}</h2>
-						{ann.subtitle && <p class="mt-2 text-xl font-semibold">{ann.subtitle}</p>}
-						<ul class="mt-4 space-y-1 text-ink/80">
+						<h2 class="font-heading text-3xl font-bold text-brand md:text-4xl">{ann.title}</h2>
+						{ann.subtitle && <p class="mt-2 font-heading text-xl italic text-gold-dark">{ann.subtitle}</p>}
+						<ul class="mt-4 space-y-1">
 							{ann.when && <li>{ann.when}</li>}
 							{ann.where && <li>{ann.where}</li>}
 						</ul>
 						{ann.body && <p class="mt-4 text-lg">{ann.body}</p>}
-						{ann.button?.href && <a href={ann.button.href} class="btn btn-brand mt-6">{ann.button.label || "Learn more"}</a>}
+						{ann.button?.href && <a href={ann.button.href} class="btn btn-gold btn-upper mt-6">{ann.button.label || "Learn more"}</a>}
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	<!-- Pastor message -->
+	{
+		home.pastorMessage && (
+			<section class="pb-16 md:pb-24">
+				<div class="container-site grid items-start gap-10 md:grid-cols-[380px_1fr] md:gap-14">
+					{pastorPhoto && (
+						<img
+							src={urlFor(pastorPhoto).width(760).height(1060).fit("crop").bg("ffffff").url()}
+							alt="Pastor Emily Myrick"
+							class="mx-auto w-full max-w-sm rounded-xl bg-white object-cover shadow-[0_6px_24px_rgb(0_0_0/0.22)]"
+							loading="lazy"
+						/>
+					)}
+					<div class="md:pt-2">
+						<h2 class="font-heading text-3xl text-brand md:text-[34px]">{home.pastorHeading}</h2>
+						<span class="heading-rule mt-6"></span>
+						<PortableText value={home.pastorMessage} class="mt-10 !text-base italic" />
+						<a href="/miracle-temple-leadership/" class="mt-8 inline-block text-sm font-semibold uppercase text-brand hover:text-gold-dark">View Leadership</a>
 					</div>
 				</div>
 			</section>
@@ -97,49 +124,32 @@ const pl = settings.prayerLine;
 	<!-- Prayer / conference line -->
 	{
 		pl?.show && (pl.phone || pl.zoomId) && (
-			<section class="bg-brand py-10 text-white">
-				<div class="container-site grid gap-6 text-center md:grid-cols-2 md:text-left">
-					<div>
-						<h2 class="font-heading text-2xl font-bold">{pl.heading || "Conference Call"}</h2>
-						{pl.phone && (
-							<p class="mt-3 text-lg">
-								<a class="font-semibold underline-offset-4 hover:underline" href={telHref(pl.phone)}>{pl.phone}</a>
-								{pl.accessCode && <span class="text-white/85"> · Access code {pl.accessCode}</span>}
-							</p>
-						)}
-					</div>
+			<section class="bg-brand-light py-12">
+				<div class="container-site text-center">
+					<h2 class="font-heading text-2xl font-bold text-brand md:text-3xl">{pl.heading || "Conference Call"}</h2>
+					{pl.phone && (
+						<p class="mt-4 text-lg">
+							<a class="font-semibold text-brand hover:underline" href={telHref(pl.phone)}>{pl.phone}</a>
+							{pl.accessCode && <span> · Access code {pl.accessCode}</span>}
+						</p>
+					)}
 					{(pl.zoomId || pl.zoomDialIns?.length) && (
-						<div class="text-white/90">
-							<p class="font-semibold text-white">Zoom{pl.zoomNote && <span class="font-normal text-white/80"> ({pl.zoomNote})</span>}</p>
+						<p class="mt-2">
+							Zoom{pl.zoomNote && ` (${pl.zoomNote})`}
 							{pl.zoomDialIns?.length > 0 && (
-								<p class="mt-1">
-									Dial in:{" "}
+								<>
+									: dial{" "}
 									{pl.zoomDialIns.map((n: string, i: number) => (
 										<>
 											{i > 0 && " or "}
-											<a class="hover:underline" href={telHref(n)}>{n}</a>
+											<a class="font-semibold text-brand hover:underline" href={telHref(n)}>{n}</a>
 										</>
 									))}
-								</p>
+								</>
 							)}
-							{pl.zoomId && <p class="mt-1">Zoom Login ID: {pl.zoomId}</p>}
-						</div>
+							{pl.zoomId && <> · Login ID {pl.zoomId}</>}
+						</p>
 					)}
-				</div>
-			</section>
-		)
-	}
-
-	<!-- Pastor message -->
-	{
-		home.pastorMessage && (
-			<section class="section">
-				<div class="container-site max-w-3xl">
-					<h2 class="text-center font-heading text-3xl font-bold text-brand md:text-4xl">{home.pastorHeading}</h2>
-					<PortableText value={home.pastorMessage} class="mt-6" />
-					<div class="mt-8 text-center">
-						<a href="/miracle-temple-leadership/" class="btn btn-brand">View Leadership</a>
-					</div>
 				</div>
 			</section>
 		)
@@ -148,50 +158,27 @@ const pl = settings.prayerLine;
 	<!-- Banner scripture -->
 	{
 		home.bannerScripture?.text && (
-			<section class="bg-brand-dark py-16 text-white">
-				<div class="container-site"><Scripture value={home.bannerScripture} light /></div>
+			<section class="bg-dots py-28 md:py-40">
+				<div class="container-site"><Scripture value={home.bannerScripture} variant="banner" /></div>
 			</section>
 		)
 	}
 
-	<!-- Upcoming events -->
-	<section class="section">
-		<div class="container-site">
-			<div class="flex flex-wrap items-end justify-between gap-4">
-				<h2 class="font-heading text-3xl font-bold text-brand md:text-4xl">Upcoming Events</h2>
-				<a href="/events/" class="font-semibold text-brand hover:underline">View all events →</a>
-			</div>
-			{
-				events.length > 0 ? (
-					<div class="mt-8 grid gap-5 md:grid-cols-3">{events.map((ev: any) => <EventCard event={ev} />)}</div>
-				) : (
-					<p class="mt-6 text-ink/70">Check back soon for upcoming events.</p>
-				)
-			}
+	<!-- Three boxes: events, donate, food bank -->
+	<section class="grid text-white md:grid-cols-[1fr_1.35fr_1fr]">
+		<div class="flex flex-col items-center bg-sage px-6 py-16 text-center md:py-20">
+			<h2 class="font-heading text-2xl">{home.eventsHeading || "Upcoming Events"}</h2>
+			{home.eventsText && <p class="mt-4 max-w-sm text-[17px]">{home.eventsText}</p>}
+			<a href="/events/" class="mt-6 text-[17px] font-semibold hover:underline">View Events »</a>
+		</div>
+		<div class="flex flex-col items-center bg-gold px-6 py-16 text-center md:py-20">
+			<h2 class="font-heading text-2xl">{home.givingHeading || "Donate"}</h2>
+			<div class="mt-4 max-w-md"><Scripture value={home.givingScripture} variant="light" class="!text-left" /></div>
+			<a href="/give/" class="mt-6 text-[17px] font-semibold hover:underline">Donate Now »</a>
+		</div>
+		<div class="flex flex-col items-center bg-terracotta px-6 py-16 text-center md:py-20">
+			<h2 class="font-heading text-2xl">{home.foodBankHeading || "Food Bank Ministry"}</h2>
+			{home.foodBankText && <p class="mt-4 max-w-sm text-left text-[17px]">{home.foodBankText}</p>}
 		</div>
 	</section>
-
-	<!-- Giving -->
-	<section class="section bg-brand-light">
-		<div class="container-site text-center">
-			<h2 class="font-heading text-3xl font-bold text-brand md:text-4xl">{home.givingHeading || "Donate"}</h2>
-			<Scripture value={home.givingScripture} class="mt-6" />
-			<div class="mt-8 flex flex-wrap justify-center gap-4">
-				<a href="/give/?fund=tithes" class="btn btn-brand">Pay my tithes</a>
-				<a href="/give/?fund=offering" class="btn btn-gold">Give an offering</a>
-			</div>
-		</div>
-	</section>
-
-	<!-- Food bank -->
-	{
-		home.foodBankText && (
-			<section class="section">
-				<div class="container-site max-w-3xl text-center">
-					<h2 class="font-heading text-3xl font-bold text-brand md:text-4xl">{home.foodBankHeading}</h2>
-					<p class="mt-4 text-lg">{home.foodBankText}</p>
-				</div>
-			</section>
-		)
-	}
 </Layout>

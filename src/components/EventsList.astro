@@ -1,10 +1,9 @@
 ---
-import PageHero from "@/components/PageHero.astro";
-import EventCard from "@/components/EventCard.astro";
-import { monthKey } from "@/lib/sanity";
+import { dayParts, monthKey } from "@/lib/sanity";
 
-interface Props { events: any[]; categories: { title: string; slug: string }[]; title: string; activeCategory?: string }
-const { events, categories, title, activeCategory } = Astro.props;
+/** List view in the style of the old events calendar: month dividers, date column, time line, bold title. */
+interface Props { events: any[]; title?: string }
+const { events, title } = Astro.props;
 
 const groups = new Map<string, any[]>();
 for (const ev of events) {
@@ -12,39 +11,61 @@ for (const ev of events) {
 	if (!groups.has(k)) groups.set(k, []);
 	groups.get(k)!.push(ev);
 }
+const TZ = "America/New_York";
+const fmt = (iso: string) => {
+	const d = new Date(iso);
+	return {
+		date: d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: TZ }),
+		time: d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ }).toLowerCase(),
+	};
+};
+const when = (ev: any) => {
+	const s = fmt(ev.start);
+	if (ev.allDay) return s.date;
+	if (!ev.end) return `${s.date} @ ${s.time}`;
+	const e = fmt(ev.end);
+	return e.date === s.date ? `${s.date} @ ${s.time} - ${e.time}` : `${s.date} @ ${s.time} - ${e.date} @ ${e.time}`;
+};
 ---
 
-<PageHero title={title}>
-	<div class="mt-6 flex flex-wrap justify-center gap-3 text-sm">
-		<a href="/events.ics" class="btn btn-outline !py-2">Subscribe to calendar</a>
+<div class="mx-auto max-w-[870px]">
+	{title && <h2 class="mb-16 text-center font-heading text-3xl font-bold text-brand md:text-[38px]">{title}</h2>}
+	{
+		events.length === 0 ? (
+			<p class="text-center text-lg">No upcoming events right now. Please check back soon.</p>
+		) : (
+			<div class="space-y-10">
+				{[...groups.entries()].map(([month, list]) => (
+					<div>
+						<h3 class="flex items-center gap-4 font-body text-sm text-[#333]">
+							{month}
+							<span class="h-px flex-1 bg-black/10"></span>
+						</h3>
+						<ul class="mt-6 space-y-8">
+							{list.map((ev: any) => {
+								const d = dayParts(ev.start);
+								return (
+									<li class="flex gap-6 md:gap-12">
+										<div class="w-10 flex-none pl-2 text-center text-[#141827]">
+											<div class="text-[11px] uppercase">{d.weekday}</div>
+											<div class="text-2xl font-bold leading-none">{d.day}</div>
+										</div>
+										<div>
+											<p class="text-sm text-[#141827]">{when(ev)}</p>
+											<h4 class="mt-1.5 font-body text-xl font-bold leading-snug text-[#141827] md:text-[22px]">
+												<a href={`/event/${ev.slug}/`} class="hover:underline">{ev.title}</a>
+											</h4>
+										</div>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
+				))}
+			</div>
+		)
+	}
+	<div class="mt-12 flex justify-end border-t border-black/10 pt-8">
+		<a href="/events.ics" class="rounded border border-[#334aff] px-4 py-2 text-sm font-semibold text-[#334aff] hover:bg-[#334aff]/5">Subscribe to calendar</a>
 	</div>
-</PageHero>
-
-<section class="section">
-	<div class="container-site">
-		{
-			categories.length > 0 && (
-				<nav class="mb-10 flex flex-wrap gap-2" aria-label="Event categories">
-					<a href="/events/" class:list={["rounded-full px-4 py-1.5 text-sm font-semibold", !activeCategory ? "bg-brand text-white" : "bg-brand-light text-brand"]}>All</a>
-					{categories.map((c) => (
-						<a href={`/events/category/${c.slug}/`} class:list={["rounded-full px-4 py-1.5 text-sm font-semibold", activeCategory === c.slug ? "bg-brand text-white" : "bg-brand-light text-brand"]}>{c.title}</a>
-					))}
-				</nav>
-			)
-		}
-		{
-			events.length === 0 ? (
-				<p class="text-lg text-ink/70">No upcoming events right now. Please check back soon.</p>
-			) : (
-				<div class="space-y-12">
-					{[...groups.entries()].map(([month, list]) => (
-						<div>
-							<h2 class="border-b border-black/10 pb-2 font-heading text-2xl font-bold text-brand">{month}</h2>
-							<div class="mt-6 grid gap-5 md:grid-cols-2">{list.map((ev) => <EventCard event={ev} />)}</div>
-						</div>
-					))}
-				</div>
-			)
-		}
-	</div>
-</section>
+</div>
