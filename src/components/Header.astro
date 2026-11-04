@@ -49,7 +49,7 @@ const name = settings.churchName || "Miracle Temple C.O.G.I.C";
         <button
             id="menu-toggle"
             type="button"
-            class="group -mr-2 inline-flex h-11 w-11 items-center justify-center text-gold lg:hidden"
+            class="group -mr-2 inline-flex h-11 w-11 items-center justify-center rounded text-gold outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-gold/60 lg:hidden"
             aria-controls="mobile-menu"
             aria-expanded="false"
         >
@@ -65,7 +65,7 @@ const name = settings.churchName || "Miracle Temple C.O.G.I.C";
     <!-- Mobile dropdown: slides open under the header like the original site -->
     <nav
         id="mobile-menu"
-        class="grid grid-rows-[0fr] bg-brand-light transition-[grid-template-rows] duration-300 ease-out data-[open]:grid-rows-[1fr] lg:hidden"
+        class="absolute inset-x-0 top-full grid grid-rows-[0fr] bg-brand-light shadow-[0_12px_24px_-12px_rgb(0_0_0/0.25)] transition-[grid-template-rows] duration-300 ease-out data-[open]:grid-rows-[1fr] lg:hidden"
         aria-label="Mobile"
     >
         <ul class="overflow-hidden">
