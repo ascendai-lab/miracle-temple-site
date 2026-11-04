@@ -2,8 +2,10 @@
 import { fullAddress } from "@/lib/sanity";
 interface Props { settings: any; url?: string; class?: string }
 const { settings, url, class: cls } = Astro.props;
+// Search by church name + address so Google shows the church's business profile, not a bare address pin.
+const PLACE_NAME = "Miracle Temple Church of God in Christ";
 const address = fullAddress(settings.address);
-const src = url || (address ? `https://maps.google.com/maps?q=${encodeURIComponent(address)}&z=15&output=embed` : undefined);
+const src = url || (address ? `https://maps.google.com/maps?q=${encodeURIComponent(`${PLACE_NAME}, ${address}`)}&z=15&output=embed` : undefined);
 ---
 {src && (
     <iframe

@@ -8,22 +8,20 @@ const page = (await fetchSafe(`*[_type == "contactPage"][0]`)) ?? {};
 const settings = await getSettings();
 const a = settings.address ?? {};
 const stateName: Record<string, string> = { NJ: "New Jersey" };
-const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([a.street, a.city, a.state, a.zip].filter(Boolean).join(" "))}`;
+const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(["Miracle Temple Church of God in Christ", a.street, a.city, a.state, a.zip].filter(Boolean).join(" "))}`;
 const icon = "mx-auto h-14 w-14 text-gold";
 ---
 
 <Layout title="Contact" seo={page.seo}>
-	<section class="relative">
-		<MapEmbed settings={settings} url={page.mapEmbedUrl} class="h-[300px] md:h-[390px]" />
-		<div class="container-site relative -mt-16 md:-mt-36">
-			<div class="mx-auto max-w-4xl bg-white px-6 pb-6 pt-12 text-center md:pt-16">
-				<h1 class="font-heading text-4xl font-bold leading-tight text-brand md:text-[64px] md:leading-[1.05]">{page.heading || "We Want To Hear From You"}</h1>
-				{page.subheading && <p class="mt-5 font-heading text-lg italic text-gold">{page.subheading}</p>}
-			</div>
+	<section>
+		<MapEmbed settings={settings} url={page.mapEmbedUrl} class="h-[300px] md:h-[400px]" />
+		<div class="container-site py-12 text-center md:py-16">
+			<h1 class="font-heading text-4xl font-bold leading-tight text-brand md:text-[64px] md:leading-[1.05]">{page.heading || "We Want To Hear From You"}</h1>
+			{page.subheading && <p class="mt-4 font-heading text-lg italic text-gold">{page.subheading}</p>}
 		</div>
 	</section>
 
-	<section class="mt-16 bg-brand-light py-20 md:mt-24 md:py-28">
+	<section class="bg-brand-light py-16 md:py-24">
 		<div class="container-site grid gap-14 text-center text-[17px] text-black md:grid-cols-3">
 			<div>
 				<svg class={icon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H8a3 3 0 0 0-3 3v16a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V4a3 3 0 0 0-3-3Zm1 18H7V4h10v15Zm-5 3a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z" /></svg>
