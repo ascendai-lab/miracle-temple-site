@@ -1,6 +1,5 @@
 ---
 import { urlFor } from "@/lib/sanity";
-import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from "@/components/starwind/sheet";
 
 interface Props { settings: any }
 const { settings } = Astro.props;
@@ -22,11 +21,11 @@ const name = settings.churchName || "Miracle Temple C.O.G.I.C";
 ---
 
 <header class="sticky top-0 z-50 w-full bg-white shadow-[0_1px_0_rgb(0_0_0/0.04)]">
-    <div class="container-site flex h-20 items-center justify-between md:h-[113px]">
+    <div class="container-site flex h-24 items-center justify-between md:h-[113px]">
         <a href="/" class="flex items-center" aria-label={`${name} home`}>
             {
                 settings.logo ? (
-                    <img src={urlFor(settings.logo).height(180).url()} alt={name} class="h-12 w-auto md:h-[84px]" width="278" height="84" />
+                    <img src={urlFor(settings.logo).height(180).url()} alt={name} class="h-16 w-auto md:h-[84px]" width="278" height="84" />
                 ) : (
                     <span class="font-heading text-2xl font-bold text-brand">{settings.shortName || "Miracle Temple"}</span>
                 )
@@ -47,25 +46,57 @@ const name = settings.churchName || "Miracle Temple C.O.G.I.C";
             }
         </nav>
 
-        <div class="flex items-center gap-2 lg:hidden">
-            <a href="/give/" class="btn btn-gold btn-upper !px-4 !py-2">Give</a>
-            <Sheet>
-                <SheetTrigger class="inline-flex items-center justify-center rounded-md p-2.5 text-brand">
-                    <span class="sr-only">Open menu</span>
-                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
-                    </svg>
-                </SheetTrigger>
-                <SheetContent>
-                    <SheetHeader>
-                        <SheetTitle>Menu</SheetTitle>
-                    </SheetHeader>
-                    <nav class="mt-4 flex flex-col gap-1 px-4" aria-label="Mobile">
-                        <a href="/" class="rounded-lg px-3 py-3 text-lg text-brand hover:bg-brand-light">Home</a>
-                        {links.map((l) => <a href={l.href} class="rounded-lg px-3 py-3 text-lg text-brand hover:bg-brand-light">{l.label}</a>)}
-                    </nav>
-                </SheetContent>
-            </Sheet>
-        </div>
+        <button
+            id="menu-toggle"
+            type="button"
+            class="group -mr-2 inline-flex h-11 w-11 items-center justify-center text-gold lg:hidden"
+            aria-controls="mobile-menu"
+            aria-expanded="false"
+        >
+            <span class="sr-only">Menu</span>
+            <span class="relative block h-[18px] w-[22px]" aria-hidden="true">
+                <span class="absolute left-0 top-0 h-[3px] w-full rounded-sm bg-current transition-transform duration-300 group-aria-expanded:translate-y-[7.5px] group-aria-expanded:rotate-45"></span>
+                <span class="absolute left-0 top-[7.5px] h-[3px] w-full rounded-sm bg-current transition-opacity duration-200 group-aria-expanded:opacity-0"></span>
+                <span class="absolute bottom-0 left-0 h-[3px] w-full rounded-sm bg-current transition-transform duration-300 group-aria-expanded:-translate-y-[7.5px] group-aria-expanded:-rotate-45"></span>
+            </span>
+        </button>
     </div>
+
+    <!-- Mobile dropdown: slides open under the header like the original site -->
+    <nav
+        id="mobile-menu"
+        class="grid grid-rows-[0fr] bg-brand-light transition-[grid-template-rows] duration-300 ease-out data-[open]:grid-rows-[1fr] lg:hidden"
+        aria-label="Mobile"
+    >
+        <ul class="overflow-hidden">
+            {
+                links.map((l, i) => (
+                    <li
+                        class="translate-y-[-6px] border-b border-black/[0.06] opacity-0 transition-[opacity,transform] duration-300 ease-out last:border-b-0 [nav[data-open]_&]:translate-y-0 [nav[data-open]_&]:opacity-100"
+                        style={`transition-delay: ${60 + i * 40}ms`}
+                    >
+                        <a
+                            href={l.href}
+                            class:list={["block px-[60px] py-6 text-[22px] transition-colors hover:text-gold-dark", isActive(l.href) ? "text-gold-dark" : "text-brand"]}
+                            aria-current={isActive(l.href) ? "page" : undefined}
+                        >
+                            {l.label}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </nav>
 </header>
+
+<script>
+    const toggle = document.getElementById("menu-toggle");
+    const menu = document.getElementById("mobile-menu");
+    const setOpen = (open: boolean) => {
+        toggle?.setAttribute("aria-expanded", String(open));
+        menu?.toggleAttribute("data-open", open);
+    };
+    toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", () => setOpen(false));
+</script>
