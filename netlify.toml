@@ -12,14 +12,47 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
+    Strict-Transport-Security = "max-age=31536000"
     X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    X-Permitted-Cross-Domain-Policies = "none"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.sanity.io https://www.google-analytics.com https://www.googletagmanager.com https://*.google.com https://*.gstatic.com https://*.googleapis.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.facebook.com; form-action 'self' https://www.paypal.com; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests"
+
+# The Sanity Studio (/studio) is a separate app with its own needs (eval, websockets to Sanity).
+# It gets a looser policy; everything else keeps the strict one above.
+[[headers]]
+  for = "/studio/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.sanity.io https://*.sanity-cdn.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.sanity-cdn.com; frame-src https://*.sanity.io; worker-src 'self' blob:; media-src 'self' https://*.sanity.io blob:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
 
 [[headers]]
   for = "/give/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Force HTTPS and a single canonical host.
+[[redirects]]
+  from = "http://miracletemplecogic.org/*"
+  to = "https://miracletemplecogic.org/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.miracletemplecogic.org/*"
+  to = "https://miracletemplecogic.org/:splat"
+  status = 301
+  force = true
 
 [[headers]]
   for = "/site.webmanifest"
