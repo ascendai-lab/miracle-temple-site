@@ -2,7 +2,9 @@
 /**
  * One giving fund's page, modeled on the old GiveWP pages (/pay-my-tithes/, /pay-my-offering/):
  * photo header with scripture, then a card with the fund photo and a "Pay Tithes >" button
- * that opens the amount step. Payment happens on Stripe's hosted checkout.
+ * that opens the amount step. Payment happens on Stripe's hosted checkout, or, when the fund
+ * has an external giving link (the church uses PayPal hosted Donate buttons), the button goes
+ * straight to that page in the same tab, the way GiveWP redirected donors to PayPal.
  */
 import Layout from "@/layouts/Layout.astro";
 import PageHero from "@/components/PageHero.astro";
@@ -26,9 +28,13 @@ const stripeEnabled = Boolean(import.meta.env.STRIPE_SECRET_KEY);
 const external = fund.externalUrl as string | undefined;
 const payLabel = `Pay ${fund.name}`;
 const title = fund.pageTitle || `Pay my ${fund.name}`;
+const isPayPal = external ? /paypal\.com/i.test(external) : false;
+const metaDescription = isPayPal
+	? `Give your ${fund.name.toLowerCase()} online to Miracle Temple C.O.G.I.C. Secure giving with PayPal or a debit or credit card.`
+	: `Give your ${fund.name.toLowerCase()} online to Miracle Temple C.O.G.I.C. Secure giving by card, Apple Pay or Google Pay.`;
 ---
 
-<Layout title={title} description={`Give your ${fund.name.toLowerCase()} online to Miracle Temple C.O.G.I.C. Secure giving by card, Apple Pay or Google Pay.`}>
+<Layout title={title} description={metaDescription}>
 	<PageHero title={title} image={fund.heroImage ?? page.heroImage} scripture={fund.scripture} />
 
 	<section class="section">
@@ -44,7 +50,10 @@ const title = fund.pageTitle || `Pay my ${fund.name}`;
 					<div class="px-6 pb-8 pt-14 text-center">
 						{
 							external ? (
-								<a href={external} target="_blank" rel="noopener" class="give-btn">{payLabel} <span aria-hidden="true">›</span></a>
+								<>
+									<a href={external} rel="noopener" class="give-btn">{payLabel} <span aria-hidden="true">›</span></a>
+									{isPayPal && <p class="mt-4 text-sm text-ink/70">Give with PayPal or a debit or credit card. No PayPal account needed.</p>}
+								</>
 							) : (
 								<button type="button" class="give-btn" data-next>{payLabel} <span aria-hidden="true">›</span></button>
 							)
