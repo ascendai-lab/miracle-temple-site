@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 const { category } = Astro.props;
 ---
 
-<Layout title={`${category.title} Events`}>
+<Layout title={`${category.title} Events`} description={`${category.title} events at Miracle Temple C.O.G.I.C in Millville, NJ.`}>
 	<section class="section">
 		<div class="container-site">
 			<EventsList events={category.events} title={`${category.title} Events`} titleTag="h1" />

@@ -12,7 +12,7 @@ const contact = (await fetchSafe(`*[_type == "contactPage"][0]{ mapEmbedUrl }`))
 const settings = await getSettings();
 ---
 
-<Layout title={page.heading || "Who We Are"} seo={page.seo}>
+<Layout title={page.heading || "Who We Are"} description="Learn who we are at Miracle Temple C.O.G.I.C, our beliefs, our affirmation and our ministries in Millville, NJ." seo={page.seo}>
 	<PageHero title={page.heading || "Who We Are"} image={page.heroImage} scripture={page.scripture} tone="dark" overlay="goldStrong" />
 
 	<section class="section">
