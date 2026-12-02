@@ -2,8 +2,8 @@
 import { dayParts, monthKey } from "@/lib/sanity";
 
 /** List view in the style of the old events calendar: month dividers, date column, time line, bold title. */
-interface Props { events: any[]; title?: string }
-const { events, title } = Astro.props;
+interface Props { events: any[]; title?: string; titleTag?: "h1" | "h2" }
+const { events, title, titleTag: TitleTag = "h2" } = Astro.props;
 
 const groups = new Map<string, any[]>();
 for (const ev of events) {
@@ -29,7 +29,7 @@ const when = (ev: any) => {
 ---
 
 <div class="mx-auto max-w-[870px]">
-	{title && <h2 class="mb-16 text-center font-heading text-3xl font-bold text-brand md:text-[38px]">{title}</h2>}
+	{title && <TitleTag class="mb-16 text-center font-heading text-3xl font-bold text-brand md:text-[38px]">{title}</TitleTag>}
 	{
 		events.length === 0 ? (
 			<p class="text-center text-lg">No upcoming events right now. Please check back soon.</p>

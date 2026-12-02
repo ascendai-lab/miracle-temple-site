@@ -17,7 +17,7 @@ const { category } = Astro.props;
 <Layout title={`${category.title} Events`}>
 	<section class="section">
 		<div class="container-site">
-			<EventsList events={category.events} title={`${category.title} Events`} />
+			<EventsList events={category.events} title={`${category.title} Events`} titleTag="h1" />
 			<p class="mt-8 text-center"><a href="/events/" class="font-semibold text-brand hover:underline">All events</a></p>
 		</div>
 	</section>

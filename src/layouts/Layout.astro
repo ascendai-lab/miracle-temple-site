@@ -11,9 +11,10 @@ interface Props {
 	image?: any;
 	seo?: { title?: string; description?: string; image?: any };
 	jsonLd?: Record<string, unknown>;
+	noindex?: boolean;
 }
 
-const { title, description, image, seo, jsonLd } = Astro.props;
+const { title, description, image, seo, jsonLd, noindex } = Astro.props;
 const settings = await getSettings();
 ---
 
@@ -36,6 +37,7 @@ const settings = await getSettings();
 			description={seo?.description || description}
 			image={seo?.image || image}
 			jsonLd={jsonLd}
+			noindex={noindex}
 		/>
 		{
 			settings.ga4Id && (
