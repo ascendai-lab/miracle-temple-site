@@ -1,0 +1,14 @@
+{
+  "name": "Miracle Temple C.O.G.I.C",
+  "short_name": "Miracle Temple",
+  "description": "Miracle Temple Church of God in Christ, Millville, NJ.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f3eddf",
+  "theme_color": "#071e44",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

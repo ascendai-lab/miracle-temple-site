@@ -20,7 +20,7 @@ export default defineConfig({
     adapter: netlify(),
     // SITE_URL is optional: Netlify sets URL to the site's main address automatically.
     site: SITE_URL || process.env.URL || 'https://miracletemplecogic.org',
-    integrations: [sitemap(), react(), sanity({
+    integrations: [sitemap({ filter: (page) => !page.includes('/give/thank-you') }), react(), sanity({
         projectId: PUBLIC_SANITY_PROJECT_ID || 's9lxrned',
         dataset: PUBLIC_SANITY_DATASET || 'production',
         studioBasePath: '/studio',
