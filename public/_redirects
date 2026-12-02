@@ -41,3 +41,12 @@
 /wp-admin/*                /                             301
 /wp-login.php              /                             301
 /feed/*                    /events.ics                   301
+
+# Old WordPress (Rank Math) sitemaps that Google already knows about
+/sitemap.xml               /sitemap-index.xml            301
+/sitemap_index.xml         /sitemap-index.xml            301
+/wp-sitemap.xml            /sitemap-index.xml            301
+/page-sitemap.xml          /sitemap-index.xml            301
+/give_forms-sitemap.xml    /sitemap-index.xml            301
+/tribe_events-sitemap.xml  /sitemap-index.xml            301
+/local-sitemap.xml         /sitemap-index.xml            301
