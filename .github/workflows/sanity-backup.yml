@@ -1,0 +1,57 @@
+# Weekly export of the Sanity dataset (all page/event/settings content, no image files)
+# to the `sanity-backup` branch, so a bad edit or delete can be recovered.
+# Setup: GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret
+#   Name: SANITY_READ_TOKEN   Value: a Sanity API token with the Viewer role.
+# The backup goes to its own branch so it never triggers a Netlify deploy.
+name: Weekly Sanity backup
+on:
+  schedule:
+    - cron: "30 8 * * 0" # Sundays, about 3:30am Eastern
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SANITY_PROJECT_ID: s9lxrned
+      SANITY_DATASET: production
+    steps:
+      - name: Check token is set
+        env:
+          TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "SANITY_READ_TOKEN secret not set"; exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Export dataset
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
+        run: |
+          mkdir -p out
+          npx --yes sanity@latest dataset export "$SANITY_DATASET" out/export.tar.gz \
+            --project "$SANITY_PROJECT_ID" --no-assets --no-drafts --overwrite
+          mkdir -p out/x && tar -xzf out/export.tar.gz -C out/x
+          # Sort so weekly diffs only show real content changes
+          find out/x -name 'data.ndjson' -exec sort {} -o out/data.ndjson \;
+          test -s out/data.ndjson
+          echo "Exported $(wc -l < out/data.ndjson) documents"
+      - name: Commit to sanity-backup branch
+        run: |
+          git clone --quiet "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin sanity-backup >/dev/null; then
+            git checkout sanity-backup
+          else
+            git checkout --orphan sanity-backup
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp ../out/data.ndjson sanity-export.ndjson
+          printf '# Sanity backup\n\nWeekly export of Sanity project s9lxrned, dataset production (published documents, no image files). One document per line in sanity-export.ndjson. Restore with `sanity dataset import`.\n' > README.md
+          git add sanity-export.ndjson README.md
+          if git diff --staged --quiet; then echo "No content changes"; exit 0; fi
+          git commit -m "Sanity backup $(date -u +%F)"
+          git push origin sanity-backup
